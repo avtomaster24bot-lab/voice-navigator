@@ -443,8 +443,45 @@ body[data-state="speaking"] .status { color: var(--accent); }
 }
 
 .overlay-inner { text-align: center; padding: 24px; }
-.overlay-title { font-size: 26px; font-weight: 750; letter-spacing: -0.03em; }
-.overlay-hint { margin-top: 8px; color: var(--muted); font-size: 15px; }
+.overlay-title { font-size: clamp(24px, 7vw, 30px); font-weight: 750; letter-spacing: -0.03em; line-height: 1.15; }
+.overlay-sub {
+  margin-top: 10px;
+  font-size: clamp(15px, 4.2vw, 18px);
+  line-height: 1.35;
+  color: var(--text);
+  max-width: 22ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+.overlay-hint { margin-top: 14px; color: var(--muted); font-size: 15px; }
+
+.lead-box {
+  margin-top: 14px;
+  padding: 14px 14px 16px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+}
+.lead-kicker { color: var(--ok); font-size: 13px; font-weight: 600; text-align: center; }
+.lead-box h3 { text-align: center; font-size: 18px; margin: 4px 0 6px; letter-spacing: -0.02em; }
+.lead-text { color: var(--muted); font-size: 13px; line-height: 1.4; text-align: center; margin-bottom: 12px; }
+.lead-box label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.lead-box input {
+  height: 46px;
+  border-radius: 14px;
+  border: 1px solid var(--card-border);
+  background: rgba(0,0,0,0.2);
+  padding: 0 12px;
+  color: var(--text);
+}
+.lead-box .btn { width: 100%; }
 
 .sheet {
   position: fixed;

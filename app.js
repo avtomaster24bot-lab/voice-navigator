@@ -1,22 +1,28 @@
-/* Голосовой навигатор — чистый JS, без библиотек */
+/* Сайт нового поколения — чистый JS, без библиотек */
 (function () {
   "use strict";
 
   var PRESETS = [
-    { id: "universal", name: "Универсальный шаблон", about: "Каркас под любой бизнес" },
-    { id: "vezu", name: "ВЕЗУ", about: "Грузоперевозки по Казахстану" },
-    { id: "avtoservis", name: "Автосервис", about: "ТО, ремонт, шины, цена" },
-    { id: "psychology", name: "Код счастливой жизни", about: "Сессии, диагностика, обучение, «Лила»" }
+    { id: "sales", name: "Сайт нового поколения", about: "Продающий шаблон: понимает клиента с полуслова", file: "config.json" },
+    { id: "vezu", name: "ВЕЗУ (черновик)", about: "Пример-витрина, дорабатывается отдельно" },
+    { id: "avtoservis", name: "Автосервис (черновик)", about: "Старый пример сценария" },
+    { id: "psychology", name: "Код счастливой жизни (черновик)", about: "Старый пример сценария" },
+    { id: "universal", name: "Старый универсальный каркас", about: "Черновик предыдущей версии" }
   ];
 
   var STORAGE_EVENTS = "vn_analytics_v1";
   var STORAGE_LEADS = "vn_leads_v1";
   var STORAGE_SOUND = "vn_sound_on";
-  var MAX_STEPS = 3;
 
   var params = new URLSearchParams(location.search);
-  var presetId = (params.get("preset") || "universal").toLowerCase();
-  if (!PRESETS.some(function (p) { return p.id === presetId; })) presetId = "universal";
+  var presetId = (params.get("config") || params.get("preset") || "sales").toLowerCase();
+  if (!PRESETS.some(function (p) { return p.id === presetId; })) presetId = "sales";
+
+  function configUrl() {
+    var meta = PRESETS.find(function (p) { return p.id === presetId; });
+    if (meta && meta.file) return meta.file;
+    return "scenarios/" + presetId + ".json";
+  }
 
   var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   var speechSupported = Boolean(SpeechRecognition);
@@ -31,11 +37,14 @@
   var autoListen = true;
   var failStreak = 0;
   var started = false;
+  var answers = [];
+  var chosenPackage = null;
 
   var els = {
     app: document.getElementById("app"),
     startOverlay: document.getElementById("startOverlay"),
     overlayTitle: document.getElementById("overlayTitle"),
+    overlaySub: document.getElementById("overlaySub"),
     brandBtn: document.getElementById("brandBtn"),
     brandMark: document.getElementById("brandMark"),
     brandName: document.getElementById("brandName"),
@@ -58,6 +67,16 @@
     solutionBody: document.getElementById("solutionBody"),
     actions: document.getElementById("actions"),
     restartBtn: document.getElementById("restartBtn"),
+    solutionNext: document.getElementById("solutionNext"),
+    leadBox: document.getElementById("leadBox"),
+    leadForm: document.getElementById("leadForm"),
+    leadKicker: document.getElementById("leadKicker"),
+    leadTitle: document.getElementById("leadTitle"),
+    leadText: document.getElementById("leadText"),
+    leadName: document.getElementById("leadName"),
+    leadPhone: document.getElementById("leadPhone"),
+    leadError: document.getElementById("leadError"),
+    leadSubmit: document.getElementById("leadSubmit"),
     bookSheet: document.getElementById("bookSheet"),
     bookForm: document.getElementById("bookForm"),
     bookLead: document.getElementById("bookLead"),
@@ -161,7 +180,9 @@
   var audioUnlocked = false;
   var COMMON_AUDIO = {
     not_understood: "audio/common/not_understood.mp3",
-    lead_accepted: "audio/common/lead_accepted.mp3"
+    lead_accepted: "audio/common/lead_accepted.mp3",
+    lead_prompt: "audio/common/lead_prompt.mp3",
+    whatsapp_open: "audio/common/whatsapp_open.mp3"
   };
 
   function pickRuVoice() {
@@ -195,10 +216,14 @@
   }
 
   function preloadScenarioAudio() {
-    var urls = [COMMON_AUDIO.not_understood, COMMON_AUDIO.lead_accepted];
+    var urls = [COMMON_AUDIO.not_understood, COMMON_AUDIO.lead_accepted, COMMON_AUDIO.lead_prompt, COMMON_AUDIO.whatsapp_open];
     if (scenario.greeting && scenario.greeting.audio) urls.push(scenario.greeting.audio);
+    if (scenario.lead && scenario.lead.audio) urls.push(scenario.lead.audio);
     Object.keys(scenario.nodes || {}).forEach(function (id) {
       if (scenario.nodes[id].audio) urls.push(scenario.nodes[id].audio);
+    });
+    Object.keys(scenario.packages || {}).forEach(function (id) {
+      if (scenario.packages[id].audio) urls.push(scenario.packages[id].audio);
     });
     urls.forEach(function (url) {
       var a = new Audio();
@@ -338,33 +363,96 @@
   }
 
   function afterPromptSpoken() {
-    if (autoListen && speechSupported && currentNode && currentNode.type !== "solution") {
-      startListen();
-    }
+    if (!autoListen || !speechSupported || !currentNode) return;
+    if (currentNode.type === "solution" || currentNode.type === "lead" || (els.leadBox && !els.leadBox.hidden)) return;
+    startListen();
   }
 
-  /* ---------- Нечёткое сопоставление ---------- */
+  /* ---------- Нечёткое сопоставление: корни, части слов, синонимы ---------- */
+  var SYN_GROUPS = [
+    ["сайт", "сайта", "сайту", "страниц", "лендинг", "витрин", "вебсайт"],
+    ["голос", "голосовой", "озвучк", "речь", "речевой", "микрофон", "сказать"],
+    ["заявк", "лид", "клиент", "заказ", "звонк", "обращен", "конверси"],
+    ["нет", "нету", "отсутствует", "нема", "без"],
+    ["есть", "имеется", "уже стоит", "действующ", "текущ"],
+    ["новый", "с нуля", "создать", "сделать", "запустить", "построить"],
+    ["заменить", "переделать", "обновить", "редизайн", "устарел"],
+    ["срочно", "скорее", "быстр", "сейчас", "вчера", "немедленно", "оперативн"],
+    ["месяц", "ближайш", "скоро", "планово"],
+    ["изучаю", "думаю", "пока", "позже", "варианты", "узнать", "посмотреть"],
+    ["услуг", "сервис", "мастер", "ремонт"],
+    ["магазин", "товар", "продаж", "торговл", "каталог"],
+    ["запись", "запис", "клиник", "обучен", "курс", "приём", "прием"],
+    ["понятн", "ясно", "объясн", "донести"],
+    ["бюджет", "цена", "стоимост", "прайс"]
+  ];
+
+  var STEM_ENDINGS = [
+    "вшись", "вшись", "ться", "тся", "иями", "ями", "ами", "ого", "его", "ому", "ему",
+    "ыми", "ими", "ешь", "ете", "ишь", "ите", "ить", "ать", "ять", "овать",
+    "ой", "ий", "ый", "ая", "ое", "ые", "ие", "ам", "ям", "ов", "ев", "ей",
+    "ом", "ем", "ах", "ях", "ую", "ью", "ла", "ли", "ло", "ет", "ут", "ют",
+    "ся", "сь", "ть"
+  ];
+
+  function stem(word) {
+    var w = normalize(word);
+    if (w.length < 4) return w;
+    for (var i = 0; i < STEM_ENDINGS.length; i++) {
+      var end = STEM_ENDINGS[i];
+      if (w.length - end.length >= 3 && w.slice(-end.length) === end) return w.slice(0, -end.length);
+    }
+    return w;
+  }
+
+  function expandSynonyms(token) {
+    var out = [token, stem(token)];
+    SYN_GROUPS.forEach(function (group) {
+      var hit = group.some(function (g) {
+        return token === g || token.indexOf(g) === 0 || g.indexOf(token) === 0 && token.length >= 3;
+      });
+      if (hit) Array.prototype.push.apply(out, group);
+    });
+    return out;
+  }
+
+  function tokenAffinity(a, b) {
+    if (!a || !b) return 0;
+    if (a === b) return 8;
+    var sa = stem(a);
+    var sb = stem(b);
+    if (sa && sa === sb && sa.length >= 3) return 7;
+    if (a.length >= 3 && b.indexOf(a) !== -1) return 6;
+    if (b.length >= 3 && a.indexOf(b) !== -1) return 5;
+    if (sa.length >= 3 && (sb.indexOf(sa) !== -1 || sa.indexOf(sb) !== -1)) return 5;
+    var n = Math.min(a.length, b.length);
+    if (n >= 4) {
+      var i = 0;
+      while (i < n && a.charAt(i) === b.charAt(i)) i++;
+      if (i >= 4 && i >= n * 0.65) return 4;
+    }
+    return 0;
+  }
+
   function scoreOption(text, option) {
     var n = normalize(text);
     if (!n) return 0;
-    var score = 0;
+    var spoken = [];
+    n.split(" ").forEach(function (tok) {
+      expandSynonyms(tok).forEach(function (x) { if (spoken.indexOf(x) === -1) spoken.push(x); });
+    });
     var keys = (option.keywords || []).concat([option.label, option.id]);
+    var score = 0;
     keys.forEach(function (kw) {
       var k = normalize(kw);
       if (!k) return;
-      if (n === k) score += 12 + k.length;
-      else if (n.includes(k)) score += 6 + Math.min(k.length, 10);
-      else {
-        k.split(" ").forEach(function (token) {
-          if (token.length >= 3 && n.includes(token)) score += 3 + Math.min(token.length, 6);
+      if (n === k) score += 14 + k.length;
+      else if (n.indexOf(k) !== -1) score += 8 + Math.min(k.length, 10);
+      k.split(" ").forEach(function (ktok) {
+        var forms = expandSynonyms(ktok);
+        spoken.forEach(function (st) {
+          forms.forEach(function (f) { score += tokenAffinity(st, f); });
         });
-      }
-    });
-    n.split(" ").forEach(function (token) {
-      if (token.length < 4) return;
-      keys.forEach(function (kw) {
-        var k = normalize(kw);
-        if (k.includes(token)) score += 2;
       });
     });
     return score;
@@ -374,10 +462,11 @@
     var best = null;
     var bestScore = 0;
     (options || []).forEach(function (opt) {
+      if (opt.own && !opt.next) return;
       var s = scoreOption(text, opt);
       if (s > bestScore) { bestScore = s; best = opt; }
     });
-    return bestScore >= 4 ? best : null;
+    return bestScore >= 5 ? best : null;
   }
 
   function handleUserText(text, source) {
@@ -391,8 +480,17 @@
       if (failStreak >= 2) {
         var fallback = (currentNode.options || []).find(function (o) { return o.id === "other" || o.catchall; });
         if (fallback) {
-          toast("Перейду к свободному варианту");
+          toast("Запишу ваш вариант и пойду дальше");
           choose(fallback, text, source);
+          return;
+        }
+        var nexts = [];
+        (currentNode.options || []).forEach(function (o) {
+          if (o.next && nexts.indexOf(o.next) === -1) nexts.push(o.next);
+        });
+        if (nexts.length === 1) {
+          toast("Запишу как есть и пойду дальше");
+          choose({ id: "own_text", label: text, tags: [], next: nexts[0] }, text, source);
           return;
         }
       }
@@ -402,9 +500,15 @@
     choose(option, text, source);
   }
 
-  function choose(option, rawText, source) {
-    failStreak = 0;
-    var spoken = rawText || option.label;
+  function recordAnswer(option, spoken, source) {
+    answers.push({
+      nodeId: currentNode.id,
+      question: currentNode.question,
+      answer: spoken,
+      optionId: option.id,
+      label: option.label,
+      tags: option.tags || []
+    });
     track({
       type: "answer",
       nodeId: currentNode.id,
@@ -414,15 +518,60 @@
       source: source || "button",
       matched: true
     });
-    pushHistory(currentNode.question, option.label);
+    pushHistory(currentNode.question, option.label === spoken ? option.label : spoken);
+  }
+
+  function collectedTags() {
+    var tags = [];
+    answers.forEach(function (a) {
+      (a.tags || []).forEach(function (t) { tags.push(t); });
+    });
+    return tags;
+  }
+
+  function pickPackage() {
+    var tags = collectedTags();
+    var pkgs = scenario.packages || {};
+    var ids = Object.keys(pkgs);
+    if (!ids.length) return null;
+    var best = null;
+    var bestScore = -1;
+    ids.forEach(function (id) {
+      var p = pkgs[id];
+      var requireAny = p.requireAny || [];
+      if (requireAny.length && !requireAny.some(function (t) { return tags.indexOf(t) !== -1; })) return;
+      var requireAll = p.requireAll || [];
+      if (requireAll.some(function (t) { return tags.indexOf(t) === -1; })) return;
+      var score = 0;
+      (p.tags || []).forEach(function (t) { if (tags.indexOf(t) !== -1) score += 2; });
+      score += (p.priority || 0);
+      if (score > bestScore) { bestScore = score; best = p; }
+    });
+    if (best && bestScore > 0) return best;
+    return pkgs[scenario.defaultPackage] || pkgs[ids[0]];
+  }
+
+  function choose(option, rawText, source) {
+    failStreak = 0;
+    var spoken = rawText || option.label;
+    recordAnswer(option, spoken, source);
     var nextId = option.next;
-    var next = nextId && scenario.nodes[nextId];
-    if (!next) {
-      toast("В сценарии нет следующего шага. Проверьте JSON.");
+    if (nextId === "package" || nextId === "__package__") {
+      var pkg = pickPackage();
+      if (!pkg) {
+        toast("В config.json нет пакетов для подбора");
+        return;
+      }
+      showSolution(pkg);
       return;
     }
-    if (next.type === "solution" || stepCount >= MAX_STEPS) {
-      showSolution(next.type === "solution" ? next : next);
+    var next = nextId && (scenario.nodes[nextId] || (scenario.packages && scenario.packages[nextId]));
+    if (!next) {
+      toast("В конфигурации нет следующего шага. Проверьте JSON.");
+      return;
+    }
+    if (next.type === "solution" || next.price || (scenario.packages && scenario.packages[nextId])) {
+      showSolution(next);
       return;
     }
     showQuestion(next);
@@ -512,6 +661,7 @@
   function showSolution(node) {
     stopListen();
     currentNode = node;
+    chosenPackage = node;
     stepCount = Math.max(stepCount, 1);
     els.stage.hidden = true;
     els.solution.hidden = false;
@@ -519,9 +669,112 @@
     els.solutionTitle.textContent = node.title || "Готово";
     els.solutionPrice.textContent = node.price || "";
     els.solutionBody.textContent = node.description || "";
-    renderActions(node);
+    var hasLead = Boolean(scenario.lead);
+    if (els.solutionNext) {
+      els.solutionNext.hidden = hasLead;
+      els.solutionNext.textContent = "Что сделать сейчас?";
+    }
+    if (hasLead) {
+      els.actions.innerHTML = "";
+      setupLeadBox(node);
+    } else {
+      if (els.leadBox) els.leadBox.hidden = true;
+      renderActions(node);
+    }
     track({ type: "solution", nodeId: node.id, question: node.title });
-    speak(node.speak || ("Нашёл! Вот что подходит: " + (node.title || "") + ". Что сделаем сейчас?"), null, node.audio);
+    var leadSpeak = hasLead && scenario.lead.speak;
+    var toSpeak = node.speak || leadSpeak || ("Нашёл! Вот что подходит: " + (node.title || "") + ". Что сделаем сейчас?");
+    speak(toSpeak, null, node.audio || (hasLead && scenario.lead.audio) || null);
+  }
+
+  function setupLeadBox(node) {
+    var lead = scenario.lead;
+    els.leadBox.hidden = false;
+    els.leadKicker.textContent = lead.kicker || "С вами свяжутся";
+    els.leadTitle.textContent = lead.title || "Оставьте номер WhatsApp";
+    els.leadText.textContent = lead.text || "";
+    if (els.leadSubmit) els.leadSubmit.textContent = lead.button || "Написать в WhatsApp";
+    if (els.leadName) {
+      els.leadName.value = "";
+      els.leadName.placeholder = lead.namePlaceholder || "Как к вам обращаться";
+    }
+    if (els.leadPhone) {
+      els.leadPhone.value = "";
+      els.leadPhone.placeholder = lead.phonePlaceholder || "+7 ___ ___ __ __";
+    }
+    if (els.leadError) els.leadError.hidden = true;
+  }
+
+  function ownerWhatsAppDigits() {
+    var raw = String((scenario && scenario.ownerWhatsApp) || "").trim();
+    if (!raw || /owner_whatsapp|xxxx|укажите|заглушк/i.test(raw)) return "";
+    var digits = raw.replace(/\D/g, "");
+    if (digits.length === 11 && digits.charAt(0) === "8") digits = "7" + digits.slice(1);
+    if (digits.length < 10 || digits.length > 15) return "";
+    return digits;
+  }
+
+  function formatAnswersForMessage() {
+    return answers.map(function (a) {
+      return "— " + a.question + " " + a.answer;
+    }).join("\n");
+  }
+
+  function fillTemplate(tpl, map) {
+    return String(tpl || "").replace(/\{\{\s*(\w+)\s*\}\}/g, function (_, key) {
+      return map[key] != null ? String(map[key]) : "";
+    });
+  }
+
+  function buildLeadMessage(name, phone) {
+    var lead = scenario.lead || {};
+    var pkg = chosenPackage || {};
+    return fillTemplate(lead.messageTemplate || "Заявка.\n{{name}} {{phone}}\n{{answers}}\n{{package}}", {
+      brand: scenario.brand || scenario.headline || scenario.logoText || "",
+      name: name,
+      phone: phone,
+      answers: formatAnswersForMessage(),
+      package: pkg.title || "",
+      price: pkg.price || ""
+    }).trim();
+  }
+
+  function openOwnerWhatsApp(name, phone) {
+    var message = buildLeadMessage(name, phone);
+    var digits = ownerWhatsAppDigits();
+    if (!digits) {
+      toast("Укажите ownerWhatsApp в config.json (сейчас OWNER_WHATSAPP). Сообщение уже собрано.");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(message).catch(function () {});
+      }
+      return false;
+    }
+    var url = "https://wa.me/" + digits + "?text=" + encodeURIComponent(message);
+    window.location.href = url;
+    return true;
+  }
+
+  function submitLead(name, phone) {
+    var lead = {
+      t: new Date().toISOString(),
+      preset: presetId,
+      session: sessionId,
+      name: name,
+      phone: phone,
+      answers: answers,
+      package: chosenPackage && chosenPackage.id,
+      packageTitle: chosenPackage && chosenPackage.title
+    };
+    var leads = loadStore(STORAGE_LEADS, []);
+    leads.push(lead);
+    saveStore(STORAGE_LEADS, leads);
+    track({ type: "conversion", action: "whatsapp_lead", nodeId: chosenPackage && chosenPackage.id, question: chosenPackage && chosenPackage.title, answer: phone });
+    var opened = openOwnerWhatsApp(name, phone);
+    speak(opened
+      ? "Открываю WhatsApp. Осталось нажать Отправить."
+      : "Заявка сохранена. Подставьте номер WhatsApp в конфигурации.",
+      null,
+      opened ? COMMON_AUDIO.whatsapp_open : COMMON_AUDIO.lead_accepted);
   }
 
   function renderActions(node) {
@@ -575,7 +828,7 @@
   function downloadSolution(node) {
     var c = scenario.contacts || {};
     var lines = [
-      scenario.name || "Голосовой навигатор",
+      scenario.brand || scenario.headline || scenario.name || "Сайт нового поколения",
       scenario.tagline || "",
       "",
       node.title || "",
@@ -604,9 +857,12 @@
     sessionId = uid();
     stepCount = 0;
     failStreak = 0;
+    answers = [];
+    chosenPackage = null;
     currentNode = null;
     els.history.innerHTML = "";
-    els.bookSheet.hidden = true;
+    if (els.bookSheet) els.bookSheet.hidden = true;
+    if (els.leadBox) els.leadBox.hidden = true;
     els.textForm.hidden = true;
     var start = scenario.nodes[scenario.startNode];
     if (!start) return;
@@ -665,6 +921,27 @@
       });
     });
 
+    if (els.leadForm) {
+      els.leadForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = (els.leadName.value || "").trim();
+        var phone = (els.leadPhone.value || "").trim();
+        var digits = phone.replace(/\D/g, "");
+        if (name.length < 2) {
+          els.leadError.hidden = false;
+          els.leadError.textContent = "Укажите имя";
+          return;
+        }
+        if (digits.length < 10) {
+          els.leadError.hidden = false;
+          els.leadError.textContent = "Укажите номер WhatsApp полностью";
+          return;
+        }
+        els.leadError.hidden = true;
+        submitLead(name, phone);
+      });
+    }
+
     els.bookForm.addEventListener("submit", function (e) {
       e.preventDefault();
       var name = (els.bookForm.elements.name.value || "").trim();
@@ -709,7 +986,13 @@
       b.querySelector("span").textContent = p.about + "  ·  ?preset=" + p.id;
       b.addEventListener("click", function () {
         var url = new URL(location.href);
-        url.searchParams.set("preset", p.id);
+        if (p.id === "sales") {
+          url.searchParams.delete("preset");
+          url.searchParams.delete("config");
+        } else {
+          url.searchParams.set("preset", p.id);
+          url.searchParams.delete("config");
+        }
         location.href = url.toString();
       });
       els.presetList.appendChild(b);
@@ -717,11 +1000,16 @@
   }
 
   function applyBrand() {
-    els.brandName.textContent = scenario.logoText || scenario.name || "Навигатор";
-    els.brandTagline.textContent = scenario.tagline || "";
+    var brand = scenario.headline || scenario.brand || scenario.logoText || scenario.name || "Сайт нового поколения";
+    var sub = scenario.subtitle || scenario.tagline || "";
+    els.brandName.textContent = scenario.logoText || scenario.brand || brand;
+    els.brandTagline.textContent = scenario.tagline || scenario.subtitle || "";
     els.brandMark.textContent = scenario.logoEmoji || "🎤";
-    els.overlayTitle.textContent = scenario.name || "Голосовой навигатор";
-    document.title = (scenario.name || "Голосовой навигатор") + " — Голосовой навигатор";
+    els.overlayTitle.textContent = brand;
+    if (els.overlaySub) els.overlaySub.textContent = sub;
+    document.title = brand;
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc && sub) desc.setAttribute("content", brand + " — " + sub);
   }
 
   function onFirstTap() {
@@ -731,7 +1019,7 @@
     els.app.hidden = false;
     if (window.speechSynthesis) speechSynthesis.getVoices();
     var greeting = (scenario.greeting && scenario.greeting.text) ||
-      "Здравствуйте! Я помогу найти то, что вам нужно, за несколько секунд. Скажите голосом или выберите: что вас интересует?";
+      "Здравствуйте! Это сайт, который понимает любого клиента с полуслова. Скажите голосом или выберите: чем вы занимаетесь?";
     var start = scenario.nodes[scenario.startNode];
     if (!start) {
       toast("В сценарии не найден стартовый шаг");
@@ -759,7 +1047,7 @@
     });
   }
 
-  fetch("scenarios/" + presetId + ".json", { cache: "no-cache" })
+  fetch(configUrl(), { cache: "no-cache" })
     .then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
@@ -767,7 +1055,7 @@
     .then(boot)
     .catch(function (err) {
       document.body.innerHTML = '<main style="padding:24px;font-family:sans-serif;color:#fff;background:#0b1020;min-height:100dvh">' +
-        "<h1>Не удалось загрузить сценарий</h1><p>Откройте сайт через веб-сервер, не как файл. Пресет: " +
+        "<h1>Не удалось загрузить конфигурацию</h1><p>Откройте сайт через веб-сервер, не как файл. Конфиг: " +
         presetId + ".</p><pre>" + String(err) + "</pre></main>";
     });
 })();

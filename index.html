@@ -4,21 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b1020">
-  <meta name="description" content="Голосовой навигатор — сайт-диалог. Скажите, что нужно, и получите решение за несколько секунд.">
-  <meta property="og:title" content="Голосовой навигатор">
-  <meta property="og:description" content="Сайт как диалог: голос или кнопка — и точное решение за 3 шага. Без регистрации и без длинного листания.">
+  <meta name="description" content="Сайт нового поколения — сайт, который понимает любого клиента с полуслова. Голос или кнопка, и человек получает решение.">
+  <meta property="og:title" content="Сайт нового поколения">
+  <meta property="og:description" content="Сайт, который понимает любого клиента с полуслова. Голосовой сайт для бизнеса: диалог, подбор формата и заявка в WhatsApp.">
   <meta property="og:type" content="website">
-  <title>Голосовой навигатор</title>
+  <title>Сайт нового поколения</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div id="app" hidden>
     <header class="topbar">
-      <button type="button" class="brand" id="brandBtn" aria-label="Сменить сценарий">
+      <button type="button" class="brand" id="brandBtn" aria-label="О сайте и шаблонах">
         <span class="brand-mark" id="brandMark" aria-hidden="true">🎤</span>
         <span class="brand-text">
-          <strong id="brandName">Навигатор</strong>
+          <strong id="brandName">Сайт нового поколения</strong>
           <small id="brandTagline"></small>
         </span>
       </button>
@@ -61,8 +61,23 @@
         <p class="solution-price" id="solutionPrice"></p>
         <p class="solution-body" id="solutionBody"></p>
       </article>
-      <p class="solution-next">Что сделать сейчас?</p>
+      <p class="solution-next" id="solutionNext">Что сделать сейчас?</p>
       <div class="actions" id="actions"></div>
+      <div class="lead-box" id="leadBox" hidden>
+        <p class="lead-kicker" id="leadKicker">С вами свяжутся</p>
+        <h3 id="leadTitle">Оставьте номер WhatsApp</h3>
+        <p class="lead-text" id="leadText"></p>
+        <form id="leadForm">
+          <label>Имя
+            <input id="leadName" name="name" type="text" required autocomplete="name" maxlength="80" placeholder="Как к вам обращаться">
+          </label>
+          <label>Номер WhatsApp
+            <input id="leadPhone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" maxlength="24" placeholder="+7 ___ ___ __ __">
+          </label>
+          <p class="form-error" id="leadError" hidden></p>
+          <button type="submit" class="btn primary" id="leadSubmit">Написать в WhatsApp</button>
+        </form>
+      </div>
       <button type="button" class="restart" id="restartBtn">Начать сначала</button>
     </section>
   </div>
@@ -77,8 +92,9 @@
           </svg>
         </div>
       </div>
-      <p class="overlay-title" id="overlayTitle">Голосовой навигатор</p>
-      <p class="overlay-hint">Нажмите на экран, чтобы начать</p>
+      <p class="overlay-title" id="overlayTitle">Сайт нового поколения</p>
+      <p class="overlay-sub" id="overlaySub">Сайт, который понимает любого клиента с полуслова</p>
+      <p class="overlay-hint">Нажмите на экран, чтобы начать разговор</p>
     </div>
   </div>
 
@@ -106,8 +122,8 @@
   <div class="sheet" id="presetSheet" hidden>
     <div class="sheet-backdrop" data-close="preset"></div>
     <div class="sheet-card">
-      <h2>Сценарий</h2>
-      <p class="sheet-lead">Дерево диалога меняется под бизнес. Выберите пресет или откройте ссылку с <code>?preset=</code>.</p>
+      <h2>Шаблоны</h2>
+      <p class="sheet-lead">Это продающий шаблон голосового сайта. Другие примеры можно открыть как черновики: <code>?preset=vezu</code>.</p>
       <div class="preset-list" id="presetList"></div>
       <button type="button" class="btn ghost" data-close="preset">Закрыть</button>
     </div>

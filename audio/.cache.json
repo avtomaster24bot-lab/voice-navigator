@@ -48,5 +48,18 @@
   "vezu/solution_furniture": "c507ecf06da2a8ae",
   "vezu/solution_cargo": "24205e7fa90399f8",
   "vezu/solution_kaspi": "758e42e0ad567d9a",
-  "vezu/solution_contact": "77838fefc23db6a6"
+  "vezu/solution_contact": "77838fefc23db6a6",
+  "common/lead_prompt": "8e3d00796f5f103b",
+  "common/whatsapp_open": "759a8b1f09f87515",
+  "sales/greeting": "c8f2ba73f83165ca",
+  "sales/lead": "8e3d00796f5f103b",
+  "sales/niche": "1c781fb095d08d6a",
+  "sales/need": "25190be68d995274",
+  "sales/site": "2a283c8a700f7133",
+  "sales/goal": "0c73aaea477fbccc",
+  "sales/timing": "79690d1d3c683f1d",
+  "sales/turnkey": "2343412ca353eacc",
+  "sales/voice_layer": "f1c55f525db885f1",
+  "sales/launch": "ae1f4a66e7d4a2e6",
+  "sales/consult": "4a0a062d815f1ec4"
 }

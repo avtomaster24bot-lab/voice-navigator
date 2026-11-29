@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Синтез нейросетевых MP3 для всех фиксированных фраз сценариев.
+"""Синтез нейросетевых MP3 для всех фиксированных фраз.
 
 Голос по умолчанию: ru-RU-SvetlanaNeural (edge-tts), темп -5%.
 ru-RU-DariyaNeural в текущем каталоге edge-tts недоступен (NoAudioReceived).
@@ -24,6 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS = ROOT / "scenarios"
+CONFIGS = ROOT / "configs"
 AUDIO = ROOT / "audio"
 MANIFEST = AUDIO / "manifest.json"
 CACHE = AUDIO / ".cache.json"
@@ -35,6 +36,8 @@ BITRATE = "48k"
 COMMON = {
     "not_understood": "Не расслышала. Выберите кнопку или повторите, пожалуйста.",
     "lead_accepted": "Заявка принята. Мы свяжемся с вами.",
+    "lead_prompt": "С вами свяжутся. Оставьте номер WhatsApp — откроется чат, останется только нажать Отправить.",
+    "whatsapp_open": "Открываю WhatsApp. Осталось нажать Отправить.",
 }
 
 
@@ -54,7 +57,15 @@ def collect_jobs(voice: str, rate: str) -> list[dict]:
             "digest": sha(voice, rate, text),
         })
 
-    for path in sorted(SCENARIOS.glob("*.json")):
+    paths = []
+    if (ROOT / "config.json").exists():
+        paths.append(ROOT / "config.json")
+    if CONFIGS.exists():
+        paths.extend(sorted(CONFIGS.glob("*.json")))
+    if SCENARIOS.exists():
+        paths.extend(sorted(SCENARIOS.glob("*.json")))
+
+    for path in paths:
         data = json.loads(path.read_text(encoding="utf-8"))
         preset = data.get("id") or path.stem
         greeting = data.get("greeting") or {}
@@ -70,6 +81,19 @@ def collect_jobs(voice: str, rate: str) -> list[dict]:
                 "scenario": str(path.relative_to(ROOT)),
                 "field": "greeting",
             })
+        lead = data.get("lead") or {}
+        ltext = (lead.get("speak") or "").strip()
+        if ltext:
+            rel = f"audio/{preset}/lead.mp3"
+            jobs.append({
+                "key": f"{preset}/lead",
+                "text": ltext,
+                "file": rel,
+                "dest": ROOT / rel,
+                "digest": sha(voice, rate, ltext),
+                "scenario": str(path.relative_to(ROOT)),
+                "field": "lead",
+            })
         for node_id, node in (data.get("nodes") or {}).items():
             text = (node.get("speak") or node.get("question") or node.get("title") or "").strip()
             if not text:
@@ -83,6 +107,20 @@ def collect_jobs(voice: str, rate: str) -> list[dict]:
                 "digest": sha(voice, rate, text),
                 "scenario": str(path.relative_to(ROOT)),
                 "node": node_id,
+            })
+        for pkg_id, pkg in (data.get("packages") or {}).items():
+            text = (pkg.get("speak") or pkg.get("title") or "").strip()
+            if not text:
+                continue
+            rel = f"audio/{preset}/{pkg_id}.mp3"
+            jobs.append({
+                "key": f"{preset}/{pkg_id}",
+                "text": text,
+                "file": rel,
+                "dest": ROOT / rel,
+                "digest": sha(voice, rate, text),
+                "scenario": str(path.relative_to(ROOT)),
+                "package": pkg_id,
             })
     return jobs
 
@@ -125,7 +163,7 @@ def transcode_if_needed(src: Path, dest: Path) -> None:
     tmp.replace(dest)
 
 
-async def synth_one(job: dict, voice: str, rate: str, sem: asyncio.Semaphore, retries: int = 3) -> None:
+async def synth_one(job: dict, voice: str, rate: str, sem: asyncio.Semaphore, retries: int = 4) -> None:
     import edge_tts
 
     dest: Path = job["dest"]
@@ -146,7 +184,7 @@ async def synth_one(job: dict, voice: str, rate: str, sem: asyncio.Semaphore, re
                 last_err = e
                 tmp.unlink(missing_ok=True)
                 print(f"  TRY {job['key']} attempt {attempt}: {type(e).__name__}: {e}")
-                await asyncio.sleep(0.8 * attempt)
+                await asyncio.sleep(1.2 * attempt)
     raise RuntimeError(f"failed {job['key']}: {last_err}")
 
 
@@ -162,6 +200,10 @@ def patch_scenarios(jobs: list[dict]) -> None:
         for job in items:
             if job.get("field") == "greeting":
                 data.setdefault("greeting", {})["audio"] = job["file"]
+            elif job.get("field") == "lead":
+                data.setdefault("lead", {})["audio"] = job["file"]
+            elif job.get("package"):
+                data["packages"][job["package"]]["audio"] = job["file"]
             elif job.get("node"):
                 data["nodes"][job["node"]]["audio"] = job["file"]
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -210,7 +252,8 @@ async def main() -> int:
     parser.add_argument("--voice", default=DEFAULT_VOICE)
     parser.add_argument("--rate", default=DEFAULT_RATE)
     parser.add_argument("--force", action="store_true", help="перегенерировать все файлы")
-    parser.add_argument("--concurrency", type=int, default=3)
+    parser.add_argument("--only", default="", help="генерировать только ключи с этим префиксом, например sales или common")
+    parser.add_argument("--concurrency", type=int, default=2)
     args = parser.parse_args()
 
     try:
@@ -220,6 +263,8 @@ async def main() -> int:
         return 1
 
     jobs = collect_jobs(args.voice, args.rate)
+    if args.only:
+        jobs = [j for j in jobs if j["key"].startswith(args.only)]
     cache = {} if args.force else load_cache()
     todo = []
     skipped = 0
@@ -242,16 +287,21 @@ async def main() -> int:
         if failed:
             for e in failed:
                 print(f"ERROR: {e}", file=sys.stderr)
-            return 1
 
     for job in jobs:
-        cache[job["key"]] = job["digest"]
-    # drop stale cache keys
-    valid = {j["key"] for j in jobs}
-    cache = {k: v for k, v in cache.items() if k in valid}
+        if job["dest"].exists() and job["dest"].stat().st_size > 400:
+            cache[job["key"]] = job["digest"]
+    # keep cache entries for other presets even when --only is used
+    full_keys = {j["key"] for j in collect_jobs(args.voice, args.rate)}
+    cache = {k: v for k, v in cache.items() if k in full_keys}
     save_cache(cache)
-    patch_scenarios(jobs)
-    write_manifest(jobs, args.voice, args.rate)
+    done = [j for j in collect_jobs(args.voice, args.rate) if j["dest"].exists() and j["dest"].stat().st_size > 400]
+    patch_scenarios(done)
+    write_manifest(collect_jobs(args.voice, args.rate), args.voice, args.rate)
+    missing = [j["key"] for j in jobs if not j["dest"].exists() or j["dest"].stat().st_size < 400]
+    if missing:
+        print("missing:", ", ".join(missing), file=sys.stderr)
+        return 1
     return 0
 
 
