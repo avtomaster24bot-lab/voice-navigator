@@ -85,7 +85,16 @@
     presetList: document.getElementById("presetList"),
     toast: document.getElementById("toast"),
     analyticsPanel: document.getElementById("analyticsPanel"),
-    analyticsPre: document.getElementById("analyticsPre")
+    analyticsPre: document.getElementById("analyticsPre"),
+    scriptBar: document.getElementById("scriptBar"),
+    scriptBarLabel: document.getElementById("scriptBarLabel"),
+    scriptChips: document.getElementById("scriptChips"),
+    scriptPanel: document.getElementById("scriptPanel"),
+    scriptQ: document.getElementById("scriptQ"),
+    scriptA: document.getElementById("scriptA"),
+    scriptDismiss: document.getElementById("scriptDismiss"),
+    scriptAskForm: document.getElementById("scriptAskForm"),
+    scriptAsk: document.getElementById("scriptAsk")
   };
 
   function uid() {
@@ -224,6 +233,12 @@
     });
     Object.keys(scenario.packages || {}).forEach(function (id) {
       if (scenario.packages[id].audio) urls.push(scenario.packages[id].audio);
+    });
+    if (scenario.scripts && scenario.scripts.bridge && scenario.scripts.bridge.audio) {
+      urls.push(scenario.scripts.bridge.audio);
+    }
+    ((scenario.scripts && scenario.scripts.items) || []).forEach(function (item) {
+      if (item.audio) urls.push(item.audio);
     });
     urls.forEach(function (url) {
       var a = new Audio();
@@ -469,11 +484,118 @@
     return bestScore >= 5 ? best : null;
   }
 
+  function scriptItems() {
+    return (scenario && scenario.scripts && scenario.scripts.items) || [];
+  }
+
+  function scriptAsOption(item) {
+    return {
+      id: item.id,
+      label: item.chip || item.question || item.id,
+      keywords: (item.keywords || []).concat([item.chip, item.question, item.id])
+    };
+  }
+
+  function matchScript(text) {
+    var items = scriptItems();
+    if (!items.length) return null;
+    var wrapped = items.map(scriptAsOption);
+    var best = null;
+    var bestScore = 0;
+    wrapped.forEach(function (opt, i) {
+      var s = scoreOption(text, opt);
+      if (s > bestScore) { bestScore = s; best = items[i]; best._score = s; }
+    });
+    return bestScore >= 8 ? best : null;
+  }
+
+  function closeScriptPanel() {
+    if (els.scriptPanel) els.scriptPanel.hidden = true;
+    if (els.scriptChips) {
+      Array.prototype.forEach.call(els.scriptChips.querySelectorAll(".script-chip"), function (c) {
+        c.classList.remove("active");
+      });
+    }
+  }
+
+  function resumeAfterScript() {
+    closeScriptPanel();
+    setState("idle");
+    afterPromptSpoken();
+  }
+
+  function showScriptAnswer(item, source) {
+    if (!item) return;
+    stopListen();
+    failStreak = 0;
+    track({
+      type: "script",
+      nodeId: item.id,
+      question: item.question || item.chip,
+      answer: item.id,
+      source: source || "chip"
+    });
+    if (els.scriptPanel) {
+      els.scriptQ.textContent = item.question || item.chip || "";
+      els.scriptA.textContent = item.answer || item.speak || "";
+      els.scriptPanel.hidden = false;
+    }
+    if (els.scriptChips) {
+      Array.prototype.forEach.call(els.scriptChips.querySelectorAll(".script-chip"), function (c) {
+        c.classList.toggle("active", c.getAttribute("data-id") === item.id);
+      });
+    }
+    var bridge = (scenario.scripts && scenario.scripts.bridge) || {};
+    var afterAnswer = function () {
+      if (bridge.speak || bridge.audio) {
+        speak(bridge.speak || "", resumeAfterScript, bridge.audio);
+      } else {
+        resumeAfterScript();
+      }
+    };
+    speak(item.speak || item.answer, afterAnswer, item.audio);
+  }
+
+  function renderScriptBar() {
+    if (!els.scriptBar || !els.scriptChips) return;
+    var items = scriptItems();
+    if (!items.length) {
+      els.scriptBar.hidden = true;
+      return;
+    }
+    if (els.scriptBarLabel && scenario.scripts.label) {
+      els.scriptBarLabel.textContent = scenario.scripts.label;
+    }
+    els.scriptChips.innerHTML = "";
+    items.forEach(function (item) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "script-chip";
+      b.setAttribute("data-id", item.id);
+      b.setAttribute("role", "listitem");
+      b.textContent = item.chip || item.question;
+      b.addEventListener("click", function () { showScriptAnswer(item, "chip"); });
+      els.scriptChips.appendChild(b);
+    });
+    els.scriptBar.hidden = false;
+  }
+
   function handleUserText(text, source) {
     stopListen();
     stopSpeak();
-    if (!currentNode || currentNode.type === "solution") return;
-    var option = matchOption(text, currentNode.options);
+    if (!currentNode) return;
+    var script = matchScript(text);
+    var option = (currentNode.type === "solution") ? null : matchOption(text, currentNode.options);
+    var scriptScore = script ? scoreOption(text, scriptAsOption(script)) : 0;
+    var optionScore = option ? scoreOption(text, option) : 0;
+    if (script && scriptScore >= 8 && scriptScore >= optionScore) {
+      showScriptAnswer(script, source);
+      return;
+    }
+    if (currentNode.type === "solution") {
+      if (script) showScriptAnswer(script, source);
+      return;
+    }
     if (!option) {
       failStreak += 1;
       track({ type: "answer", nodeId: currentNode.id, question: currentNode.question, answer: text, source: source, matched: false });
@@ -921,6 +1043,22 @@
       });
     });
 
+    if (els.scriptDismiss) {
+      els.scriptDismiss.addEventListener("click", function () {
+        stopSpeak();
+        resumeAfterScript();
+      });
+    }
+    if (els.scriptAskForm) {
+      els.scriptAskForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var t = (els.scriptAsk.value || "").trim();
+        if (!t) return;
+        els.scriptAsk.value = "";
+        handleUserText(t, "text");
+      });
+    }
+
     if (els.leadForm) {
       els.leadForm.addEventListener("submit", function (e) {
         e.preventDefault();
@@ -1035,6 +1173,7 @@
     applyTheme(data.theme);
     applyBrand();
     bindUi();
+    renderScriptBar();
     if (params.get("analytics") === "1") renderAnalytics();
     preloadScenarioAudio();
     if (window.speechSynthesis) {

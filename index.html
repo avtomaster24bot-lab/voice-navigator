@@ -80,6 +80,24 @@
       </div>
       <button type="button" class="restart" id="restartBtn">Начать сначала</button>
     </section>
+
+    <aside class="script-panel" id="scriptPanel" hidden>
+      <p class="script-q" id="scriptQ"></p>
+      <p class="script-a" id="scriptA"></p>
+      <button type="button" class="btn primary" id="scriptDismiss">Понятно, дальше</button>
+    </aside>
+
+    <div class="script-bar" id="scriptBar" hidden>
+      <div class="script-bar-head">
+        <span class="script-bar-label" id="scriptBarLabel">❓ Спросить</span>
+      </div>
+      <div class="script-chips" id="scriptChips" role="list"></div>
+      <form class="script-ask" id="scriptAskForm">
+        <label class="sr-only" for="scriptAsk">Свой вопрос</label>
+        <input id="scriptAsk" type="text" autocomplete="off" enterkeyhint="send" placeholder="Свой вопрос текстом…">
+        <button type="submit" class="text-send" aria-label="Спросить">→</button>
+      </form>
+    </div>
   </div>
 
   <div class="overlay" id="startOverlay">

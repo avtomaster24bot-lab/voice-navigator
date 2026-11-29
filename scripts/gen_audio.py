@@ -122,6 +122,34 @@ def collect_jobs(voice: str, rate: str) -> list[dict]:
                 "scenario": str(path.relative_to(ROOT)),
                 "package": pkg_id,
             })
+        scripts = data.get("scripts") or {}
+        bridge = scripts.get("bridge") or {}
+        btext = (bridge.get("speak") or "").strip()
+        if btext:
+            rel = f"audio/{preset}/script_bridge.mp3"
+            jobs.append({
+                "key": f"{preset}/script_bridge",
+                "text": btext,
+                "file": rel,
+                "dest": ROOT / rel,
+                "digest": sha(voice, rate, btext),
+                "scenario": str(path.relative_to(ROOT)),
+                "field": "script_bridge",
+            })
+        for item in scripts.get("items") or []:
+            text = (item.get("speak") or item.get("answer") or "").strip()
+            if not text or not item.get("id"):
+                continue
+            rel = f"audio/{preset}/script_{item['id']}.mp3"
+            jobs.append({
+                "key": f"{preset}/script_{item['id']}",
+                "text": text,
+                "file": rel,
+                "dest": ROOT / rel,
+                "digest": sha(voice, rate, text),
+                "scenario": str(path.relative_to(ROOT)),
+                "script": item["id"],
+            })
     return jobs
 
 
@@ -204,6 +232,13 @@ def patch_scenarios(jobs: list[dict]) -> None:
                 data.setdefault("lead", {})["audio"] = job["file"]
             elif job.get("package"):
                 data["packages"][job["package"]]["audio"] = job["file"]
+            elif job.get("field") == "script_bridge":
+                data.setdefault("scripts", {}).setdefault("bridge", {})["audio"] = job["file"]
+            elif job.get("script"):
+                for item in (data.get("scripts") or {}).get("items") or []:
+                    if item.get("id") == job["script"]:
+                        item["audio"] = job["file"]
+                        break
             elif job.get("node"):
                 data["nodes"][job["node"]]["audio"] = job["file"]
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

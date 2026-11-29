@@ -61,5 +61,16 @@
   "sales/turnkey": "2343412ca353eacc",
   "sales/voice_layer": "f1c55f525db885f1",
   "sales/launch": "ae1f4a66e7d4a2e6",
-  "sales/consult": "4a0a062d815f1ec4"
+  "sales/consult": "4a0a062d815f1ec4",
+  "sales/script_bridge": "c4027f86b8d400f3",
+  "sales/script_price": "04b2a7669f8f3ec8",
+  "sales/script_how": "bf606cf9f53587d5",
+  "sales/script_timing": "03c11ee93d5ad0b3",
+  "sales/script_no_voice": "51930bffb4416b08",
+  "sales/script_mobile": "7026eef17112e067",
+  "sales/script_fit": "a82e91d43a12dd20",
+  "sales/script_expensive": "d8aaa46ad0712bcf",
+  "sales/script_later": "892938f846353bc4",
+  "sales/script_better": "7b8cf523138db1be",
+  "sales/script_from_me": "2a6572a5c767a486"
 }
