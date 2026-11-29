@@ -1,0 +1,357 @@
+{
+  "id": "psychology",
+  "name": "Код счастливой жизни",
+  "tagline": "Сессии, обучение, игра «Лила»",
+  "logoText": "Код счастливой жизни",
+  "logoEmoji": "🌿",
+  "theme": {
+    "bg": "#140e1c",
+    "bg-2": "#22182e",
+    "accent": "#e9d5ff",
+    "accent-2": "#f9a8d4"
+  },
+  "contacts": {
+    "phoneDisplay": "+7 XXX XXX XX XX",
+    "phoneTel": "",
+    "whatsappDisplay": "+7 XXX XXX XX XX",
+    "whatsappUrl": "",
+    "telegramDisplay": "Написать Марине в Telegram",
+    "telegramUrl": ""
+  },
+  "greeting": {
+    "text": "Здравствуйте! Это «Код счастливой жизни». Я помогу выбрать формат работы за несколько секунд. Скажите голосом или выберите: что вас интересует?"
+  },
+  "startNode": "start",
+  "nodes": {
+    "start": {
+      "id": "start",
+      "type": "question",
+      "question": "Что вас интересует?",
+      "speak": "Что вас интересует? Записаться, узнать цены, обучение или связаться с Мариной.",
+      "options": [
+        {
+          "id": "book",
+          "label": "🗓 Записаться",
+          "keywords": [
+            "записаться",
+            "запись",
+            "сессия",
+            "приём",
+            "прием",
+            "хочу попасть"
+          ],
+          "next": "book_what"
+        },
+        {
+          "id": "price",
+          "label": "💰 Узнать цены",
+          "keywords": [
+            "цена",
+            "цены",
+            "стоимость",
+            "сколько",
+            "прайс",
+            "оплата"
+          ],
+          "next": "price_what"
+        },
+        {
+          "id": "learn",
+          "label": "🎓 Обучение",
+          "keywords": [
+            "обучен",
+            "тренинг",
+            "курс",
+            "модуль",
+            "мини тренинг",
+            "психолог",
+            "учиться"
+          ],
+          "next": "learn_what"
+        },
+        {
+          "id": "contact",
+          "label": "💬 Связаться с Мариной",
+          "catchall": true,
+          "keywords": [
+            "марина",
+            "связаться",
+            "написать",
+            "телеграм",
+            "telegram",
+            "контакт",
+            "другое"
+          ],
+          "next": "solution_contact"
+        }
+      ]
+    },
+    "book_what": {
+      "id": "book_what",
+      "type": "question",
+      "question": "На какой формат записаться?",
+      "speak": "На какой формат записаться? Индивидуальная сессия, диагностика тридцать минут или игра Лила.",
+      "options": [
+        {
+          "id": "session",
+          "label": "Индивидуальная сессия",
+          "keywords": [
+            "индивидуальн",
+            "сессия",
+            "личная",
+            "консультац",
+            "10000",
+            "10 000",
+            "десять тысяч"
+          ],
+          "next": "solution_session"
+        },
+        {
+          "id": "diag",
+          "label": "Диагностика 30 мин",
+          "keywords": [
+            "диагностик",
+            "30",
+            "тридцать",
+            "1000",
+            "тысяча",
+            "знакомство"
+          ],
+          "next": "solution_diag"
+        },
+        {
+          "id": "lila",
+          "label": "Игра «Лила»",
+          "keywords": [
+            "лила",
+            "lila",
+            "игра",
+            "3500",
+            "три с половиной"
+          ],
+          "next": "solution_lila"
+        }
+      ]
+    },
+    "price_what": {
+      "id": "price_what",
+      "type": "question",
+      "question": "Цену какого формата показать?",
+      "speak": "Цену какого формата показать? Сессия, диагностика, обучение или игра Лила.",
+      "options": [
+        {
+          "id": "p_session",
+          "label": "Сессия — 10 000 ₽",
+          "keywords": [
+            "сессия",
+            "индивидуальн",
+            "10000",
+            "10 000"
+          ],
+          "next": "solution_session"
+        },
+        {
+          "id": "p_diag",
+          "label": "Диагностика — 1 000 ₽",
+          "keywords": [
+            "диагностик",
+            "1000",
+            "1 000"
+          ],
+          "next": "solution_diag"
+        },
+        {
+          "id": "p_learn",
+          "label": "Обучение",
+          "keywords": [
+            "обучен",
+            "тренинг",
+            "модуль",
+            "курс"
+          ],
+          "next": "solution_learn"
+        },
+        {
+          "id": "p_lila",
+          "label": "Игра «Лила» — 3 500 ₽",
+          "keywords": [
+            "лила",
+            "игра",
+            "3500"
+          ],
+          "next": "solution_lila"
+        }
+      ]
+    },
+    "learn_what": {
+      "id": "learn_what",
+      "type": "question",
+      "question": "Какой формат обучения?",
+      "speak": "Какой формат обучения? Тренинг, модуль или мини-тренинг.",
+      "options": [
+        {
+          "id": "training",
+          "label": "Тренинг — 5 000 ₽",
+          "keywords": [
+            "тренинг",
+            "5000",
+            "5 000",
+            "пять тысяч"
+          ],
+          "next": "solution_training"
+        },
+        {
+          "id": "module",
+          "label": "Модуль — 16 000 ₽",
+          "keywords": [
+            "модуль",
+            "16000",
+            "16 000",
+            "шестнадцать"
+          ],
+          "next": "solution_module"
+        },
+        {
+          "id": "mini",
+          "label": "Мини-тренинг",
+          "keywords": [
+            "мини",
+            "мини-тренинг",
+            "1500",
+            "1000",
+            "короткий"
+          ],
+          "next": "solution_mini"
+        }
+      ]
+    },
+    "solution_session": {
+      "id": "solution_session",
+      "type": "solution",
+      "emoji": "🕯",
+      "title": "Индивидуальная сессия",
+      "price": "10 000 ₽",
+      "description": "Личная работа с психологом в формате индивидуальной сессии. Запись и вопросы — у Марины в Telegram. Телефон и WhatsApp на сайте пока как заглушки +7 XXX.",
+      "speak": "Нашёл! Индивидуальная сессия стоит десять тысяч рублей. Дальше удобнее написать Марине в Телеграм или оставить заявку.",
+      "actions": [
+        "telegram",
+        "book",
+        "call",
+        "whatsapp",
+        "download"
+      ],
+      "downloadLabel": "📄 Описание сессии",
+      "downloadName": "kod-sessiya"
+    },
+    "solution_diag": {
+      "id": "solution_diag",
+      "type": "solution",
+      "emoji": "🔎",
+      "title": "Диагностика, 30 минут",
+      "price": "1 000 ₽",
+      "description": "Короткой встречи достаточно, чтобы понять запрос и подсказать подходящий формат. Запись — через Марину в Telegram.",
+      "speak": "Нашёл! Диагностика тридцать минут стоит одну тысячу рублей. Можно написать Марине в Телеграм.",
+      "actions": [
+        "telegram",
+        "book",
+        "call",
+        "whatsapp",
+        "download"
+      ],
+      "downloadName": "kod-diagnostika"
+    },
+    "solution_lila": {
+      "id": "solution_lila",
+      "type": "solution",
+      "emoji": "🎲",
+      "title": "Игра «Лила»",
+      "price": "3 500 ₽",
+      "description": "Трансформационная игра «Лила» — 3 500 ₽. Даты и запись уточняет Марина в Telegram.",
+      "speak": "Нашёл! Игра Лила стоит три тысячи пятьсот рублей. Напишите Марине в Телеграм или оставьте заявку.",
+      "actions": [
+        "telegram",
+        "book",
+        "call",
+        "whatsapp",
+        "download"
+      ],
+      "downloadName": "kod-lila"
+    },
+    "solution_learn": {
+      "id": "solution_learn",
+      "type": "solution",
+      "emoji": "🎓",
+      "title": "Обучение в «Коде счастливой жизни»",
+      "price": "Мини-тренинг 1 000–1 500 ₽ · тренинг 5 000 ₽ · модуль 16 000 ₽",
+      "description": "Живое обучение от практикующего психолога: короткий мини-тренинг, тренинг и углублённый модуль. Подберём формат под ваш уровень — начинающим и практикующим. Связь через Telegram Марины.",
+      "speak": "Нашёл! Обучение: мини-тренинг от тысячи до полутора тысяч, тренинг пять тысяч, модуль шестнадцать тысяч рублей. Напишите Марине, подберём формат.",
+      "actions": [
+        "telegram",
+        "book",
+        "download"
+      ],
+      "downloadName": "kod-obuchenie"
+    },
+    "solution_training": {
+      "id": "solution_training",
+      "type": "solution",
+      "emoji": "✨",
+      "title": "Тренинг",
+      "price": "5 000 ₽",
+      "description": "Живой тренинг — 5 000 ₽. Даты и оплату подскажет Марина в Telegram.",
+      "speak": "Нашёл! Тренинг стоит пять тысяч рублей. Напишите Марине в Телеграм или оставьте имя и телефон.",
+      "actions": [
+        "telegram",
+        "book",
+        "download"
+      ],
+      "downloadName": "kod-trening"
+    },
+    "solution_module": {
+      "id": "solution_module",
+      "type": "solution",
+      "emoji": "📚",
+      "title": "Модуль",
+      "price": "16 000 ₽",
+      "description": "Углублённый модуль обучения — 16 000 ₽. Подходит тем, кто хочет идти дальше разовой встречи. Запись через Марину в Telegram.",
+      "speak": "Нашёл! Модуль стоит шестнадцать тысяч рублей. Напишите Марине в Телеграм.",
+      "actions": [
+        "telegram",
+        "book",
+        "download"
+      ],
+      "downloadName": "kod-modul"
+    },
+    "solution_mini": {
+      "id": "solution_mini",
+      "type": "solution",
+      "emoji": "🌱",
+      "title": "Мини-тренинг",
+      "price": "1 000–1 500 ₽",
+      "description": "Короткий мини-тренинг — от 1 000 до 1 500 ₽. Удобный формат, чтобы познакомиться с подходом. Запись у Марины в Telegram.",
+      "speak": "Нашёл! Мини-тренинг стоит от одной тысячи до полутора тысяч рублей. Напишите Марине в Телеграм.",
+      "actions": [
+        "telegram",
+        "book",
+        "download"
+      ],
+      "downloadName": "kod-mini"
+    },
+    "solution_contact": {
+      "id": "solution_contact",
+      "type": "solution",
+      "emoji": "💬",
+      "title": "Связаться с Мариной",
+      "price": "",
+      "description": "Все вопросы по записи и оплате — Марине в Telegram. Ссылку-заглушку @XXXX замените на её настоящий аккаунт в файле scenarios/psychology.json. Телефон и WhatsApp тоже пока как +7 XXX.",
+      "speak": "Конечно. Напишите Марине в Телеграм или оставьте имя и телефон, и она свяжется с вами.",
+      "actions": [
+        "telegram",
+        "book",
+        "call",
+        "whatsapp"
+      ],
+      "downloadName": "kod-kontakt"
+    }
+  }
+}

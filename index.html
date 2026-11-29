@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Голосовой навигатор — сайт-диалог. Скажите, что нужно, и получите решение за несколько секунд.">
+  <meta property="og:title" content="Голосовой навигатор">
+  <meta property="og:description" content="Сайт как диалог: голос или кнопка — и точное решение за 3 шага. Без регистрации и без длинного листания.">
+  <meta property="og:type" content="website">
+  <title>Голосовой навигатор</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" hidden>
+    <header class="topbar">
+      <button type="button" class="brand" id="brandBtn" aria-label="Сменить сценарий">
+        <span class="brand-mark" id="brandMark" aria-hidden="true">🎤</span>
+        <span class="brand-text">
+          <strong id="brandName">Навигатор</strong>
+          <small id="brandTagline"></small>
+        </span>
+      </button>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="soundBtn" aria-pressed="true" aria-label="Звук включён" title="Звук">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 5V4L8 9H4zm13.5 3c0-1.77-1-3.29-2.5-4.03v8.05c1.5-.74 2.5-2.26 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="history" id="history" aria-live="polite"></div>
+
+    <main class="stage" id="stage">
+      <div class="mic-wrap">
+        <span class="mic-ring" aria-hidden="true"></span>
+        <span class="mic-ring delay" aria-hidden="true"></span>
+        <button type="button" class="mic" id="micBtn" aria-label="Говорить">
+          <svg class="mic-icon" viewBox="0 0 24 24" width="54" height="54" aria-hidden="true">
+            <path fill="currentColor" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/>
+          </svg>
+        </button>
+      </div>
+      <p class="status" id="status"></p>
+      <h1 class="question" id="question">Что вас интересует?</h1>
+      <p class="interim" id="interim" hidden></p>
+      <div class="options" id="options"></div>
+      <button type="button" class="text-toggle" id="textToggle">⌨️ Ввести текстом</button>
+      <form class="text-form" id="textForm" hidden>
+        <label class="sr-only" for="textInput">Ваш ответ</label>
+        <input id="textInput" type="text" autocomplete="off" enterkeyhint="send" placeholder="Напишите, что нужно…">
+        <button type="submit" class="text-send" aria-label="Отправить">→</button>
+      </form>
+    </main>
+
+    <section class="solution" id="solution" hidden>
+      <p class="solution-kicker">✅ Вот что вам подходит</p>
+      <article class="solution-card" id="solutionCard">
+        <div class="solution-visual" id="solutionVisual" aria-hidden="true"></div>
+        <h2 id="solutionTitle"></h2>
+        <p class="solution-price" id="solutionPrice"></p>
+        <p class="solution-body" id="solutionBody"></p>
+      </article>
+      <p class="solution-next">Что сделать сейчас?</p>
+      <div class="actions" id="actions"></div>
+      <button type="button" class="restart" id="restartBtn">Начать сначала</button>
+    </section>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="overlay-inner">
+      <div class="mic-wrap preview">
+        <span class="mic-ring" aria-hidden="true"></span>
+        <div class="mic static">
+          <svg class="mic-icon" viewBox="0 0 24 24" width="54" height="54" aria-hidden="true">
+            <path fill="currentColor" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/>
+          </svg>
+        </div>
+      </div>
+      <p class="overlay-title" id="overlayTitle">Голосовой навигатор</p>
+      <p class="overlay-hint">Нажмите на экран, чтобы начать</p>
+    </div>
+  </div>
+
+  <div class="sheet" id="bookSheet" hidden>
+    <div class="sheet-backdrop" data-close="book"></div>
+    <form class="sheet-card" id="bookForm">
+      <h2>Записаться</h2>
+      <p class="sheet-lead" id="bookLead">Оставьте имя и телефон — перезвоним.</p>
+      <label>
+        Имя
+        <input name="name" type="text" required autocomplete="name" maxlength="80" placeholder="Как к вам обращаться">
+      </label>
+      <label>
+        Телефон
+        <input name="phone" type="tel" required autocomplete="tel" inputmode="tel" maxlength="24" placeholder="+7 ___ ___ __ __">
+      </label>
+      <p class="form-error" id="bookError" hidden></p>
+      <div class="sheet-actions">
+        <button type="submit" class="btn primary">Отправить заявку</button>
+        <button type="button" class="btn ghost" data-close="book">Отмена</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="sheet" id="presetSheet" hidden>
+    <div class="sheet-backdrop" data-close="preset"></div>
+    <div class="sheet-card">
+      <h2>Сценарий</h2>
+      <p class="sheet-lead">Дерево диалога меняется под бизнес. Выберите пресет или откройте ссылку с <code>?preset=</code>.</p>
+      <div class="preset-list" id="presetList"></div>
+      <button type="button" class="btn ghost" data-close="preset">Закрыть</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden role="status"></div>
+
+  <aside class="analytics-panel" id="analyticsPanel" hidden>
+    <h2>Аналитика (этот браузер)</h2>
+    <pre id="analyticsPre"></pre>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>

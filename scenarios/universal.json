@@ -1,0 +1,285 @@
+{
+  "id": "universal",
+  "name": "Голосовой навигатор",
+  "tagline": "Универсальный шаблон",
+  "logoText": "Навигатор",
+  "logoEmoji": "🎤",
+  "theme": {
+    "bg": "#0b1020",
+    "bg-2": "#12182b",
+    "accent": "#5eead4",
+    "accent-2": "#38bdf8"
+  },
+  "contacts": {
+    "phoneDisplay": "+7 XXX XXX XX XX",
+    "phoneTel": "",
+    "whatsappDisplay": "+7 XXX XXX XX XX",
+    "whatsappUrl": "",
+    "telegramDisplay": "Telegram: @XXXX",
+    "telegramUrl": ""
+  },
+  "greeting": {
+    "text": "Здравствуйте! Я помогу найти то, что вам нужно, за несколько секунд. Скажите голосом или выберите: что вас интересует?"
+  },
+  "startNode": "start",
+  "nodes": {
+    "start": {
+      "id": "start",
+      "type": "question",
+      "question": "Что вас интересует?",
+      "speak": "Что вас интересует? Купить или заказать, узнать цену, связаться или другой вариант.",
+      "options": [
+        {
+          "id": "buy",
+          "label": "🛒 Купить / заказать",
+          "keywords": [
+            "купить",
+            "заказать",
+            "заказ",
+            "оформить",
+            "приобрести",
+            "хочу купить"
+          ],
+          "next": "buy_what"
+        },
+        {
+          "id": "price",
+          "label": "💰 Узнать цену / рассчитать",
+          "keywords": [
+            "цена",
+            "цену",
+            "стоимость",
+            "сколько",
+            "рассчитать",
+            "прайс",
+            "тариф"
+          ],
+          "next": "price_what"
+        },
+        {
+          "id": "contact",
+          "label": "📞 Связаться / позвонить",
+          "keywords": [
+            "связаться",
+            "позвонить",
+            "контакт",
+            "телефон",
+            "написать",
+            "whatsapp",
+            "ватсап",
+            "телеграм"
+          ],
+          "next": "solution_contact"
+        },
+        {
+          "id": "other",
+          "label": "❓ Другое",
+          "catchall": true,
+          "keywords": [
+            "другое",
+            "иное",
+            "свой вариант",
+            "не знаю",
+            "помощь"
+          ],
+          "next": "other_what"
+        }
+      ]
+    },
+    "buy_what": {
+      "id": "buy_what",
+      "type": "question",
+      "question": "Отлично. Что именно хотите заказать?",
+      "speak": "Отлично. Что именно вас интересует? Категория А, Б или В. Или скажите своё.",
+      "options": [
+        {
+          "id": "cat_a",
+          "label": "Категория А",
+          "keywords": [
+            "категория а",
+            "а",
+            "стандарт",
+            "базов"
+          ],
+          "next": "solution_a"
+        },
+        {
+          "id": "cat_b",
+          "label": "Категория Б",
+          "keywords": [
+            "категория б",
+            "б",
+            "оптимум",
+            "средний"
+          ],
+          "next": "solution_b"
+        },
+        {
+          "id": "cat_c",
+          "label": "Категория В",
+          "keywords": [
+            "категория в",
+            "в",
+            "премиум",
+            "vip"
+          ],
+          "next": "solution_c"
+        }
+      ]
+    },
+    "price_what": {
+      "id": "price_what",
+      "type": "question",
+      "question": "На какую категорию рассчитать цену?",
+      "speak": "На какую категорию рассчитать цену? А, Б или В.",
+      "options": [
+        {
+          "id": "price_a",
+          "label": "Категория А",
+          "keywords": [
+            "категория а",
+            "а",
+            "стандарт",
+            "базов"
+          ],
+          "next": "solution_a"
+        },
+        {
+          "id": "price_b",
+          "label": "Категория Б",
+          "keywords": [
+            "категория б",
+            "б",
+            "оптимум",
+            "средний"
+          ],
+          "next": "solution_b"
+        },
+        {
+          "id": "price_c",
+          "label": "Категория В",
+          "keywords": [
+            "категория в",
+            "в",
+            "премиум",
+            "vip"
+          ],
+          "next": "solution_c"
+        }
+      ]
+    },
+    "other_what": {
+      "id": "other_what",
+      "type": "question",
+      "question": "Расскажите, что нужно?",
+      "speak": "Хорошо. Выберите ближайшую тему или скажите своё.",
+      "options": [
+        {
+          "id": "consult",
+          "label": "Консультация",
+          "keywords": [
+            "консультац",
+            "совет",
+            "подскаж",
+            "вопрос"
+          ],
+          "next": "solution_contact"
+        },
+        {
+          "id": "examples",
+          "label": "Примеры работ",
+          "keywords": [
+            "пример",
+            "портфолио",
+            "работы",
+            "кейсы"
+          ],
+          "next": "solution_b"
+        },
+        {
+          "id": "other2",
+          "label": "Просто связаться",
+          "catchall": true,
+          "keywords": [
+            "связаться",
+            "человек",
+            "менеджер",
+            "другое"
+          ],
+          "next": "solution_contact"
+        }
+      ]
+    },
+    "solution_a": {
+      "id": "solution_a",
+      "type": "solution",
+      "emoji": "📦",
+      "title": "Категория А — Стандарт",
+      "price": "Цена: укажите в JSON",
+      "description": "Замените этот текст на описание вашей базовой услуги или товара. Один шаг — и человек сразу может позвонить, написать или оставить заявку.",
+      "speak": "Нашёл! Вот что подходит: категория А, стандарт. Что сделаем сейчас?",
+      "actions": [
+        "call",
+        "whatsapp",
+        "telegram",
+        "book",
+        "download"
+      ],
+      "downloadLabel": "📄 Скачать описание",
+      "downloadName": "kategoriya-a"
+    },
+    "solution_b": {
+      "id": "solution_b",
+      "type": "solution",
+      "emoji": "⭐",
+      "title": "Категория Б — Оптимум",
+      "price": "Цена: укажите в JSON",
+      "description": "Сюда поставьте самый востребованный пакет. Карточка одна — без длинного списка, чтобы человек не потерялся.",
+      "speak": "Нашёл! Вот что подходит: категория Б, оптимум. Что сделаем сейчас?",
+      "actions": [
+        "call",
+        "whatsapp",
+        "telegram",
+        "book",
+        "download"
+      ],
+      "downloadLabel": "📄 Скачать описание",
+      "downloadName": "kategoriya-b"
+    },
+    "solution_c": {
+      "id": "solution_c",
+      "type": "solution",
+      "emoji": "💎",
+      "title": "Категория В — Премиум",
+      "price": "Цена: укажите в JSON",
+      "description": "Премиальное предложение: расширенные условия, приоритет, сопровождение. Отредактируйте текст под свой бизнес.",
+      "speak": "Нашёл! Вот что подходит: категория В, премиум. Что сделаем сейчас?",
+      "actions": [
+        "call",
+        "whatsapp",
+        "telegram",
+        "book",
+        "download"
+      ],
+      "downloadLabel": "📄 Скачать описание",
+      "downloadName": "kategoriya-v"
+    },
+    "solution_contact": {
+      "id": "solution_contact",
+      "type": "solution",
+      "emoji": "📞",
+      "title": "Связаться с нами",
+      "price": "",
+      "description": "Позвоните, напишите в WhatsApp или Telegram — или оставьте имя и телефон. Контакт запрашиваем только сейчас, когда вы готовы к разговору.",
+      "speak": "Конечно. Свяжитесь в один клик или оставьте заявку — имя и телефон.",
+      "actions": [
+        "call",
+        "whatsapp",
+        "telegram",
+        "book"
+      ],
+      "downloadLabel": "📄 Контакты",
+      "downloadName": "kontakty"
+    }
+  }
+}
