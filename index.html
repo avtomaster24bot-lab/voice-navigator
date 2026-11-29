@@ -4,156 +4,104 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b1020">
-  <meta name="description" content="Сайт нового поколения — сайт, который понимает любого клиента с полуслова. Голос или кнопка, и человек получает решение.">
-  <meta property="og:title" content="Сайт нового поколения">
-  <meta property="og:description" content="Сайт, который понимает любого клиента с полуслова. Голосовой сайт для бизнеса: диалог, подбор формата и заявка в WhatsApp.">
-  <meta property="og:type" content="website">
+  <meta name="description" content="Сайт нового поколения — понимает любого клиента с полуслова.">
   <title>Сайт нового поколения</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎤%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=DEV">
 </head>
 <body>
   <div id="app" hidden>
     <header class="topbar">
-      <button type="button" class="brand" id="brandBtn" aria-label="О сайте и шаблонах">
+      <div class="brand">
         <span class="brand-mark" id="brandMark" aria-hidden="true">🎤</span>
         <span class="brand-text">
           <strong id="brandName">Сайт нового поколения</strong>
           <small id="brandTagline"></small>
         </span>
-      </button>
+      </div>
       <div class="top-actions">
-        <button type="button" class="icon-btn" id="soundBtn" aria-pressed="true" aria-label="Звук включён" title="Звук">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 5V4L8 9H4zm13.5 3c0-1.77-1-3.29-2.5-4.03v8.05c1.5-.74 2.5-2.26 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
-        </button>
+        <button type="button" class="icon-btn stop-btn" id="stopBtn" hidden aria-label="Остановить звук" title="Стоп">🔇</button>
+        <button type="button" class="icon-btn" id="soundBtn" aria-pressed="true" aria-label="Звук" title="Звук">🔊</button>
       </div>
     </header>
 
+    <div class="progress" id="progress" aria-hidden="true"></div>
     <div class="history" id="history" aria-live="polite"></div>
 
-    <main class="stage" id="stage">
-      <div class="mic-wrap">
-        <span class="mic-ring" aria-hidden="true"></span>
-        <span class="mic-ring delay" aria-hidden="true"></span>
-        <button type="button" class="mic" id="micBtn" aria-label="Говорить">
-          <svg class="mic-icon" viewBox="0 0 24 24" width="54" height="54" aria-hidden="true">
-            <path fill="currentColor" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/>
-          </svg>
-        </button>
-      </div>
-      <p class="status" id="status"></p>
-      <h1 class="question" id="question">Что вас интересует?</h1>
-      <p class="interim" id="interim" hidden></p>
-      <div class="options" id="options"></div>
-      <button type="button" class="text-toggle" id="textToggle">⌨️ Ввести текстом</button>
-      <form class="text-form" id="textForm" hidden>
-        <label class="sr-only" for="textInput">Ваш ответ</label>
-        <input id="textInput" type="text" autocomplete="off" enterkeyhint="send" placeholder="Напишите, что нужно…">
-        <button type="submit" class="text-send" aria-label="Отправить">→</button>
-      </form>
-    </main>
-
-    <section class="solution" id="solution" hidden>
-      <p class="solution-kicker">✅ Вот что вам подходит</p>
-      <article class="solution-card" id="solutionCard">
-        <div class="solution-visual" id="solutionVisual" aria-hidden="true"></div>
-        <h2 id="solutionTitle"></h2>
-        <p class="solution-price" id="solutionPrice"></p>
-        <p class="solution-body" id="solutionBody"></p>
-      </article>
-      <p class="solution-next" id="solutionNext">Что сделать сейчас?</p>
-      <div class="actions" id="actions"></div>
-      <div class="lead-box" id="leadBox" hidden>
-        <p class="lead-kicker" id="leadKicker">С вами свяжутся</p>
-        <h3 id="leadTitle">Оставьте номер WhatsApp</h3>
-        <p class="lead-text" id="leadText"></p>
-        <form id="leadForm">
-          <label>Имя
-            <input id="leadName" name="name" type="text" required autocomplete="name" maxlength="80" placeholder="Как к вам обращаться">
-          </label>
-          <label>Номер WhatsApp
-            <input id="leadPhone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" maxlength="24" placeholder="+7 ___ ___ __ __">
-          </label>
-          <p class="form-error" id="leadError" hidden></p>
-          <a class="btn primary" id="leadSubmit" href="https://wa.me/?text=">Написать в WhatsApp</a>
-        </form>
-      </div>
-      <button type="button" class="restart" id="restartBtn">Начать сначала</button>
-    </section>
-
-    <aside class="script-panel" id="scriptPanel" hidden>
-      <p class="script-q" id="scriptQ"></p>
-      <p class="script-a" id="scriptA"></p>
-      <button type="button" class="btn primary" id="scriptDismiss">Понятно, дальше</button>
-    </aside>
-
-    <div class="script-bar" id="scriptBar" hidden>
-      <div class="script-bar-head">
-        <span class="script-bar-label" id="scriptBarLabel">❓ Спросить</span>
-      </div>
-      <div class="script-chips" id="scriptChips" role="list"></div>
-      <form class="script-ask" id="scriptAskForm">
-        <label class="sr-only" for="scriptAsk">Свой вопрос</label>
-        <input id="scriptAsk" type="text" autocomplete="off" enterkeyhint="send" placeholder="Свой вопрос текстом…">
-        <button type="submit" class="text-send" aria-label="Спросить">→</button>
-      </form>
-    </div>
-  </div>
-
-  <div class="overlay" id="startOverlay">
-    <div class="overlay-inner">
-      <div class="mic-wrap preview">
-        <span class="mic-ring" aria-hidden="true"></span>
-        <div class="mic static">
-          <svg class="mic-icon" viewBox="0 0 24 24" width="54" height="54" aria-hidden="true">
-            <path fill="currentColor" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/>
-          </svg>
+    <div class="scroll" id="scroll">
+      <main class="stage" id="stage">
+        <div class="mic-wrap">
+          <span class="mic-ring" aria-hidden="true"></span>
+          <span class="mic-ring delay" aria-hidden="true"></span>
+          <button type="button" class="mic" id="micBtn" aria-label="Сказать голосом">
+            <svg viewBox="0 0 24 24" width="46" height="46" aria-hidden="true"><path fill="currentColor" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/></svg>
+          </button>
         </div>
+        <p class="status" id="status"></p>
+        <p class="interim" id="interim" hidden></p>
+        <div class="bubble" id="bubble" hidden>
+          <p class="bubble-q" id="bubbleQ"></p>
+          <p class="bubble-a" id="bubbleA"></p>
+        </div>
+        <h1 class="question" id="question"></h1>
+        <div class="options" id="options"></div>
+        <form class="text-form" id="textForm">
+          <input id="textInput" type="text" autocomplete="off" enterkeyhint="send" placeholder="✍️ Или напишите своими словами…" aria-label="Ваш ответ">
+          <button type="submit" class="send" aria-label="Отправить">→</button>
+        </form>
+      </main>
+
+      <section class="result" id="result" hidden>
+        <p class="kicker">✅ Вот что вам подходит</p>
+        <article class="card">
+          <div class="card-emoji" id="pkgEmoji"></div>
+          <h2 id="pkgTitle"></h2>
+          <p class="price" id="pkgPrice"></p>
+          <p class="card-text" id="pkgText"></p>
+        </article>
+        <div id="leadMount"></div>
+        <p class="done" id="done" hidden></p>
+        <button type="button" class="restart" id="restartBtn">↺ Начать сначала</button>
+      </section>
+    </div>
+
+    <div class="dock" id="dock">
+      <button type="button" class="lead-cta" id="leadOpen">💬 Оставить заявку в WhatsApp</button>
+      <div class="faq-bar" id="faqBar" hidden>
+        <span class="faq-label">❓ Спросить:</span>
+        <div class="faq-chips" id="faqChips"></div>
       </div>
-      <p class="overlay-title" id="overlayTitle">Сайт нового поколения</p>
-      <p class="overlay-sub" id="overlaySub">Сайт, который понимает любого клиента с полуслова</p>
-      <p class="overlay-hint">Нажмите на экран, чтобы начать разговор</p>
     </div>
   </div>
 
-  <div class="sheet" id="bookSheet" hidden>
-    <div class="sheet-backdrop" data-close="book"></div>
-    <form class="sheet-card" id="bookForm">
-      <h2>Записаться</h2>
-      <p class="sheet-lead" id="bookLead">Оставьте имя и телефон — перезвоним.</p>
-      <label>
-        Имя
-        <input name="name" type="text" required autocomplete="name" maxlength="80" placeholder="Как к вам обращаться">
-      </label>
-      <label>
-        Телефон
-        <input name="phone" type="tel" required autocomplete="tel" inputmode="tel" maxlength="24" placeholder="+7 ___ ___ __ __">
-      </label>
-      <p class="form-error" id="bookError" hidden></p>
-      <div class="sheet-actions">
-        <button type="submit" class="btn primary">Отправить заявку</button>
-        <button type="button" class="btn ghost" data-close="book">Отмена</button>
+  <div class="sheet" id="leadSheet" hidden>
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <strong>Заявка в WhatsApp</strong>
+        <button type="button" class="icon-btn" id="leadClose" aria-label="Закрыть">✕</button>
       </div>
-    </form>
+      <div class="lead" id="lead">
+        <p class="lead-title" id="leadTitle">📲 Оставьте имя и номер</p>
+        <p class="lead-text" id="leadText"></p>
+        <label>Имя <input id="leadName" type="text" autocomplete="name" maxlength="80" placeholder="Как к вам обращаться"></label>
+        <label>Номер WhatsApp <input id="leadPhone" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="+7 ___ ___ __ __"></label>
+        <p class="error" id="leadError" hidden></p>
+        <a class="btn primary" id="leadBtn" href="https://wa.me/?text=">💬 Отправить заявку в WhatsApp</a>
+      </div>
+    </div>
   </div>
 
-  <div class="sheet" id="presetSheet" hidden>
-    <div class="sheet-backdrop" data-close="preset"></div>
-    <div class="sheet-card">
-      <h2>Шаблоны</h2>
-      <p class="sheet-lead">Это продающий шаблон голосового сайта. Другие примеры можно открыть как черновики: <code>?preset=vezu</code>.</p>
-      <div class="preset-list" id="presetList"></div>
-      <button type="button" class="btn ghost" data-close="preset">Закрыть</button>
+  <div class="overlay" id="overlay" role="button" tabindex="0">
+    <div class="overlay-inner">
+      <div class="mic static"><svg viewBox="0 0 24 24" width="46" height="46" aria-hidden="true"><path fill="currentColor" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/></svg></div>
+      <p class="overlay-title" id="overlayTitle">Сайт нового поколения</p>
+      <p class="overlay-sub" id="overlaySub"></p>
+      <p class="overlay-hint">👆 Нажмите, чтобы начать разговор</p>
     </div>
   </div>
 
   <div class="toast" id="toast" hidden role="status"></div>
 
-  <aside class="analytics-panel" id="analyticsPanel" hidden>
-    <h2>Аналитика (этот браузер)</h2>
-    <pre id="analyticsPre"></pre>
-  </aside>
-
-  <script src="app.js"></script>
+  <script src="app.js?v=DEV"></script>
 </body>
 </html>
