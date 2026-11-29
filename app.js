@@ -4,7 +4,8 @@
 
   var DEFAULT_PHRASES = {
     notUnderstood: "Не расслышала. Нажмите на микрофон или выберите кнопку.",
-    unknownQuestion: "Хороший вопрос. Ответим на звонке. Давайте продолжим.",
+    unknownQuestion: "Не совсем поняла вопрос. Выберите тему кнопкой или оставьте заявку в WhatsApp — ответим на звонке.",
+    qaIntro: "Задайте вопрос голосом или выберите тему.",
     noPrice: "Цену назовём при звонке"
   };
   var DEFAULT_TEMPLATE = "Здравствуйте! Заявка с сайта «{brand}».\nИмя: {name}\nWhatsApp: {phone}\n\n{answers}\n\nПодходит: {package}\nЦена: {price}";
@@ -51,6 +52,12 @@
     for (k in (cfg.phrases || {})) if (cfg.phrases[k]) p[k] = cfg.phrases[k];
     return p;
   }
+  function scriptItemsOf(c) {
+    var s = (c || {}).scripts;
+    if (Array.isArray(s)) return s;
+    if (s && Array.isArray(s.items)) return s.items;
+    return (c && c.faq) || [];
+  }
   function packageSpeech(pkg) {
     return (pkg.speak || ("Вам подойдёт: " + stripEmoji(pkg.title) + ". Точную цену назовём при звонке.")).trim();
   }
@@ -61,8 +68,8 @@
     (cfg.steps || []).forEach(function (s) { add(s.speak || s.question); });
     (cfg.packages || []).forEach(function (p) { add(packageSpeech(p)); });
     add(cfg.leadText); add(cfg.finalText);
-    (cfg.faq || []).forEach(function (f) { add(f.a); });
-    add(ph.notUnderstood); add(ph.unknownQuestion);
+    scriptItemsOf(cfg).forEach(function (f) { add(f.a); });
+    add(ph.notUnderstood); add(ph.unknownQuestion); add(ph.qaIntro);
     return out;
   }
   function waDigits(v) {
@@ -99,11 +106,12 @@
   ["app", "overlay", "overlayTitle", "overlaySub", "brandMark", "brandName", "brandTagline", "soundBtn", "stopBtn", "progress", "history",
     "scroll", "stage", "micBtn", "status", "interim", "bubble", "bubbleQ", "bubbleA", "question", "options", "textForm", "textInput",
     "result", "pkgEmoji", "pkgTitle", "pkgPrice", "pkgText", "leadMount", "lead", "leadSheet", "leadTitle", "leadText", "leadName",
-    "leadPhone", "leadError", "leadBtn", "leadOpen", "leadClose", "done", "restartBtn", "dock", "faqBar", "faqChips", "toast"
+    "leadPhone", "leadError", "leadBtn", "leadOpen", "leadClose", "done", "restartBtn", "dock", "faqBar", "faqChips", "toast",
+    "qaAsk", "qaAskDock", "overlayQa", "sheetQa", "resultQa", "qaKicker", "qaBack", "qaList"
   ].forEach(function (id) { els[id] = $(id); });
 
   var cfg = null, ph = DEFAULT_PHRASES;
-  var stepIndex = 0, answers = [], lastFaq = null, chosenPkg = null, state = "idle";
+  var stepIndex = 0, answers = [], lastFaq = null, chosenPkg = null, state = "idle", beforeQa = "step";
   var soundOn = true, manifest = {}, player = new Audio(), voice = null;
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var rec = null, listening = false, recGen = 0, failStreak = 0, speakToken = 0;
@@ -485,30 +493,101 @@
     }
   }
 
-  function showFaq(f) {
+  function scriptItems() { return scriptItemsOf(cfg); }
+
+  function renderQaList(current) {
+    if (!els.qaList) return;
+    var list = scriptItems();
+    els.qaList.innerHTML = "";
+    els.qaList.hidden = false;
+    list.forEach(function (f) {
+      var b = document.createElement("button"); b.type = "button";
+      b.className = "chip" + (current && (current.id || current.q) === (f.id || f.q) ? " cur" : "");
+      b.textContent = f.chip || f.q;
+      b.addEventListener("click", function () { showFaq(f, "chip"); });
+      els.qaList.appendChild(b);
+    });
+  }
+
+  function enterQa(opts) {
+    opts = opts || {};
+    if (state !== "qa") beforeQa = state === "idle" ? "step" : state;
+    closeLeadSoft();
+    state = "qa";
+    document.body.classList.add("qa-mode");
+    els.stage.hidden = false;
+    if (els.result) els.result.hidden = true;
+    if (els.qaKicker) els.qaKicker.hidden = false;
+    if (els.qaBack) els.qaBack.hidden = false;
+    els.question.textContent = "Спросите голосом или выберите тему";
+    if (els.options) els.options.innerHTML = "";
+    if (els.textForm) els.textForm.hidden = false;
+    if (els.textInput) els.textInput.placeholder = "✍️ Напишите вопрос своими словами…";
+    renderQaList(null);
+    setStatus("");
+    if (opts.speakIntro) speak(ph.qaIntro || "Задайте вопрос голосом или выберите тему.", null, "qa:intro");
+  }
+
+  function leaveQa() {
+    document.body.classList.remove("qa-mode");
+    if (els.qaKicker) els.qaKicker.hidden = true;
+    if (els.qaBack) els.qaBack.hidden = true;
+    if (els.qaList) els.qaList.hidden = true;
+    els.bubble.hidden = true;
+    if (els.textInput) els.textInput.placeholder = "✍️ Или напишите своими словами…";
+    if (beforeQa === "result") showResult(true);
+    else showStep(true);
+  }
+
+  function closeLeadSoft() {
+    if (state === "result" && document.body.classList.contains("lead-open")) {
+      /* с заявки на финальном шаге уходим в вопросы, форму можно закрыть */
+    }
+    document.body.classList.remove("lead-open");
+    if (els.leadSheet) els.leadSheet.hidden = true;
+    if (els.dock) els.dock.hidden = false;
+  }
+
+  function showUnknown(text) {
+    els.bubbleQ.textContent = "❓ " + text;
+    els.bubbleA.textContent = ph.unknownQuestion;
+    els.bubble.hidden = false;
+    if (state === "qa") renderQaList(null);
+    speak(ph.unknownQuestion, null, "unknown:" + (state === "qa" ? "qa" : stepIndex) + ":" + norm(text));
+  }
+
+  function showFaq(f, source) {
+    if (!f) return;
     stopListen("faq");
     lastFaq = f.id || f.q;
     els.bubbleQ.textContent = "❓ " + (f.q || f.chip);
     els.bubbleA.textContent = f.a;
     els.bubble.hidden = false;
-    if (state === "result") {
+    if (state === "qa") {
+      els.question.textContent = "Можно спросить ещё или оставить заявку";
+      renderQaList(f);
+    } else if (state === "result") {
       els.stage.hidden = false;
-      els.question.textContent = els.question.textContent || "";
     }
-    /* Вопрос шага остаётся на экране и НЕ переозвучивается. */
-    speak(f.a, null, "faq:" + stepIndex + ":" + (f.id || f.q));
+    /* Вопрос шага остаётся на экране и НЕ переозвучивается. Один раз на ответ. */
+    speak(f.a, null, "faq:" + (state === "qa" ? "qa" : stepIndex) + ":" + (f.id || f.q));
   }
 
   function renderFaq() {
-    var list = cfg.faq || [];
+    var list = scriptItems();
+    if (!els.faqBar) return;
     els.faqBar.hidden = !list.length;
     els.faqChips.innerHTML = "";
     list.forEach(function (f) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip";
       b.textContent = f.chip || f.q;
-      b.addEventListener("click", function () { showFaq(f); });
+      b.addEventListener("click", function () { showFaq(f, "chip"); });
       els.faqChips.appendChild(b);
     });
+  }
+
+  function matchScript(text) {
+    return bestOf(scriptItems(), text, function (f) { return (f.keywords || []).concat([f.q, f.chip, f.id]); });
   }
 
   function bestOf(list, text, getPhrases) {
@@ -533,10 +612,16 @@
     stopListen("input");
     var n = norm(text);
     var isQ = /\?/.test(text) || /^(а )?(как|сколько|почему|зачем|когда|где|можно|есть ли|какой|какая|какие|какое|кто|чем|что если|а если|вы )/.test(n);
-    var faq = bestOf(cfg.faq, text, function (f) { return (f.keywords || []).concat([f.q, f.chip]); });
+    var faq = matchScript(text);
     var faqOk = faq.item && faq.score >= 2 && (source === "chip" || isQ || (faq.item.id || faq.item.q) !== lastFaq);
+    /* В режиме «Вопрос — ответ» любая фраза ищется только среди скриптов, воронка не двигается. */
+    if (state === "qa") {
+      if (faq.item && faq.score >= 2) return showFaq(faq.item, source);
+      return showUnknown(text);
+    }
     if (state !== "step") {
-      if (faqOk) return showFaq(faq.item);
+      if (faqOk) return showFaq(faq.item, source);
+      if (source === "voice" || source === "text") return showUnknown(text);
       return;
     }
     var step = cfg.steps[stepIndex], opts = (step.options || []).slice(0, 4);
@@ -553,12 +638,7 @@
     if (optOk) return choose(opt.item, text, source);
     if (ord) return choose(ord, text, source);
     if (faqOk) return showFaq(faq.item);
-    if (isQ) {
-      els.bubbleQ.textContent = "❓ " + text;
-      els.bubbleA.textContent = ph.unknownQuestion;
-      els.bubble.hidden = false;
-      return speak(ph.unknownQuestion, null, "unknown:" + stepIndex + ":" + n);
-    }
+    if (isQ) return showUnknown(text);
     if (n.length >= 2 && step.allowOwn !== false) return choose(null, text, source);
     speak(ph.notUnderstood, null, "miss:" + stepIndex + ":" + failStreak);
   }
@@ -573,6 +653,10 @@
     if (els.leadError) els.leadError.hidden = true;
     if (els.done) els.done.hidden = true;
     els.bubble.hidden = true;
+    document.body.classList.remove("qa-mode");
+    if (els.qaKicker) els.qaKicker.hidden = true;
+    if (els.qaBack) els.qaBack.hidden = true;
+    if (els.qaList) els.qaList.hidden = true;
     closeLead();
     document.body.classList.remove("lead-open");
     if (els.dock) els.dock.hidden = false;
@@ -601,22 +685,37 @@
     if (els.leadOpen) els.leadOpen.addEventListener("click", function () { openLead(state === "result"); });
     if (els.leadClose) els.leadClose.addEventListener("click", closeLead);
     if (els.leadSheet) els.leadSheet.addEventListener("click", function (e) { if (e.target === els.leadSheet) closeLead(); });
-    var go = function () {
-      if (state !== "idle") return;
+    function startApp() {
       els.overlay.hidden = true;
       els.app.hidden = false;
+    }
+    var go = function () {
+      if (state !== "idle") return;
+      startApp();
       showStep(true);
       speak(cfg.greeting || (cfg.steps[0] && cfg.steps[0].question), null, "greet");
     };
+    function goQa(ev) {
+      if (ev) ev.stopPropagation();
+      if (state === "idle") startApp();
+      enterQa({ speakIntro: true });
+    }
     els.overlay.addEventListener("click", go);
     els.overlay.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    [els.qaAsk, els.qaAskDock, els.overlayQa, els.sheetQa, els.resultQa].forEach(function (b) {
+      if (b) b.addEventListener("click", goQa);
+    });
+    if (els.qaBack) els.qaBack.addEventListener("click", leaveQa);
   }
 
   function hook() {
     window.__vn = {
       handleInput: function (t, src) { return handleInput(t, src || "text"); },
       start: function () { if (state === "idle") els.overlay.click(); },
+      enterQa: function () { if (state === "idle") { els.overlay.hidden = true; els.app.hidden = false; } enterQa({ speakIntro: true }); },
+      leaveQa: leaveQa,
       restart: restart,
+      matchScript: function (t) { var m = matchScript(t); return m.item ? { id: m.item.id, q: m.item.q, score: m.score } : null; },
       stopSpeak: function () { stopSpeak(); lockAfterAudio(); },
       startListen: startListen,
       openLead: function () { openLead(state === "result"); },

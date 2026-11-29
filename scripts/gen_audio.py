@@ -22,8 +22,9 @@ import sys
 from pathlib import Path
 
 DEFAULT_PHRASES = {
-    "notUnderstood": "Не расслышала. Скажите ещё раз или выберите вариант кнопкой.",
-    "unknownQuestion": "Хороший вопрос. Менеджер ответит на него при звонке. А пока давайте продолжим.",
+    "notUnderstood": "Не расслышала. Нажмите на микрофон или выберите кнопку.",
+    "unknownQuestion": "Не совсем поняла вопрос. Выберите тему кнопкой или оставьте заявку в WhatsApp — ответим на звонке.",
+    "qaIntro": "Задайте вопрос голосом или выберите тему.",
 }
 EMOJI = re.compile("[\U0001F000-\U0001FFFF\u2600-\u27BF\uFE0F\u200D]")
 
@@ -64,10 +65,14 @@ def spoken_texts(cfg: dict) -> list[str]:
         add(package_speech(p))
     add(cfg.get("leadText"))
     add(cfg.get("finalText"))
-    for f in cfg.get("faq") or []:
+    scripts = cfg.get("scripts")
+    if isinstance(scripts, dict):
+        scripts = scripts.get("items") or []
+    for f in (scripts or cfg.get("faq") or []):
         add(f.get("a"))
     add(phrases.get("notUnderstood"))
     add(phrases.get("unknownQuestion"))
+    add(phrases.get("qaIntro"))
     return out
 
 

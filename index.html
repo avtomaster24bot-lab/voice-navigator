@@ -20,6 +20,7 @@
         </span>
       </div>
       <div class="top-actions">
+        <button type="button" class="ask-btn ask-btn-top" id="qaAsk">❓ Задать вопрос</button>
         <button type="button" class="icon-btn stop-btn" id="stopBtn" hidden aria-label="Остановить звук" title="Стоп">🔇</button>
         <button type="button" class="icon-btn" id="soundBtn" aria-pressed="true" aria-label="Звук" title="Звук">🔊</button>
       </div>
@@ -37,6 +38,7 @@
             <svg viewBox="0 0 24 24" width="46" height="46" aria-hidden="true"><path fill="currentColor" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/></svg>
           </button>
         </div>
+        <p class="qa-kicker" id="qaKicker" hidden>❓ Вопрос — ответ</p>
         <p class="status" id="status"></p>
         <p class="interim" id="interim" hidden></p>
         <div class="bubble" id="bubble" hidden>
@@ -44,7 +46,9 @@
           <p class="bubble-a" id="bubbleA"></p>
         </div>
         <h1 class="question" id="question"></h1>
+        <button type="button" class="qa-back" id="qaBack" hidden>← К подбору формата</button>
         <div class="options" id="options"></div>
+        <div class="qa-list" id="qaList" hidden></div>
         <form class="text-form" id="textForm">
           <input id="textInput" type="text" autocomplete="off" enterkeyhint="send" placeholder="✍️ Или напишите своими словами…" aria-label="Ваш ответ">
           <button type="submit" class="send" aria-label="Отправить">→</button>
@@ -61,11 +65,13 @@
         </article>
         <div id="leadMount"></div>
         <p class="done" id="done" hidden></p>
+        <button type="button" class="ask-btn ask-btn-block" id="resultQa">❓ Задать вопрос</button>
         <button type="button" class="restart" id="restartBtn">↺ Начать сначала</button>
       </section>
     </div>
 
     <div class="dock" id="dock">
+      <button type="button" class="ask-btn ask-btn-dock" id="qaAskDock">❓ Задать вопрос</button>
       <button type="button" class="lead-cta" id="leadOpen">💬 Оставить заявку в WhatsApp</button>
       <div class="faq-bar" id="faqBar" hidden>
         <span class="faq-label">❓ Спросить:</span>
@@ -78,7 +84,10 @@
     <div class="sheet-card">
       <div class="sheet-head">
         <strong>Заявка в WhatsApp</strong>
-        <button type="button" class="icon-btn" id="leadClose" aria-label="Закрыть">✕</button>
+        <div class="sheet-head-actions">
+          <button type="button" class="ask-btn ask-btn-sheet" id="sheetQa">❓ Задать вопрос</button>
+          <button type="button" class="icon-btn" id="leadClose" aria-label="Закрыть">✕</button>
+        </div>
       </div>
       <div class="lead" id="lead">
         <p class="lead-title" id="leadTitle">📲 Оставьте имя и номер</p>
@@ -96,7 +105,8 @@
       <div class="mic static"><svg viewBox="0 0 24 24" width="46" height="46" aria-hidden="true"><path fill="currentColor" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/></svg></div>
       <p class="overlay-title" id="overlayTitle">Сайт нового поколения</p>
       <p class="overlay-sub" id="overlaySub"></p>
-      <p class="overlay-hint">👆 Нажмите, чтобы начать разговор</p>
+      <p class="overlay-hint" id="overlayStart">👆 Нажмите, чтобы начать подбор</p>
+      <button type="button" class="ask-btn ask-btn-overlay" id="overlayQa">❓ Задать вопрос</button>
     </div>
   </div>
 

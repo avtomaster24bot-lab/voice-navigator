@@ -156,3 +156,39 @@ a.btn { text-decoration: none; color: inherit; box-sizing: border-box; cursor: p
   .question { font-size: 20px; }
   .stage { justify-content: flex-start; padding-top: 8px; }
 }
+
+/* Режим «Вопрос — ответ» */
+.ask-btn {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  font-weight: 700;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.ask-btn-top { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; }
+.ask-btn-dock, .ask-btn-block, .ask-btn-overlay {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 16px;
+  font-size: 15px;
+}
+.ask-btn-overlay { max-width: 22rem; margin-top: 8px; background: color-mix(in srgb, var(--accent) 16%, var(--card)); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.ask-btn-block { margin-top: 4px; }
+.ask-btn-sheet { min-height: 36px; font-size: 13px; }
+.sheet-head-actions { display: flex; align-items: center; gap: 8px; }
+body.qa-mode .ask-btn-dock, body.qa-mode .ask-btn-top { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
+.qa-kicker { font-size: 13px; font-weight: 700; color: var(--accent); }
+.qa-back { color: var(--muted); font-size: 13.5px; padding: 4px 0; }
+.qa-list { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.qa-list .chip { font-size: 13.5px; }
+.qa-list .chip.cur { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
+body.qa-mode .options { display: none; }
+body.qa-mode .progress { display: none; }
+body.qa-mode #faqBar { display: none !important; }
+@media (max-width: 420px) {
+  .brand-text small { display: none; }
+  .ask-btn-top { font-size: 12.5px; padding: 0 8px; }
+}
