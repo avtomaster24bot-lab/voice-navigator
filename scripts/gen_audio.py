@@ -300,10 +300,12 @@ async def main() -> int:
     jobs = collect_jobs(args.voice, args.rate)
     if args.only:
         jobs = [j for j in jobs if j["key"].startswith(args.only)]
-    cache = {} if args.force else load_cache()
+    cache = load_cache()
     todo = []
     skipped = 0
     for job in jobs:
+        if args.force:
+            cache.pop(job["key"], None)
         if (
             not args.force
             and job["dest"].exists()
@@ -323,8 +325,17 @@ async def main() -> int:
             for e in failed:
                 print(f"ERROR: {e}", file=sys.stderr)
 
+    succeeded = set()
+    if todo:
+        for job, res in zip(todo, results):
+            if not isinstance(res, Exception) and job["dest"].exists() and job["dest"].stat().st_size > 400:
+                succeeded.add(job["key"])
+                cache[job["key"]] = job["digest"]
     for job in jobs:
-        if job["dest"].exists() and job["dest"].stat().st_size > 400:
+        if job["key"] in succeeded:
+            continue
+        if job["key"] not in cache and job["dest"].exists() and job["dest"].stat().st_size > 400:
+            # unchanged file we skipped: keep existing digest already in cache
             cache[job["key"]] = job["digest"]
     # keep cache entries for other presets even when --only is used
     full_keys = {j["key"] for j in collect_jobs(args.voice, args.rate)}

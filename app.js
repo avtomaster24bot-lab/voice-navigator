@@ -270,11 +270,15 @@
     var voice = pickRuVoice();
     if (voice) u.voice = voice;
     var done = function () {
+      if (onend === false) return;
+      clearTimeout(safety);
       u.onend = u.onerror = null;
       setState("idle");
-      if (onend) onend();
-      onend = null;
+      var cb = onend;
+      onend = false;
+      if (cb) cb();
     };
+    var safety = setTimeout(done, Math.min(14000, 90 * text.length + 1200));
     u.onend = done;
     u.onerror = done;
     setState("speaking");
@@ -302,6 +306,12 @@
     player.src = src;
     try { player.load(); } catch (e) { /* ignore */ }
     setState("speaking");
+    var safety = setTimeout(function () { done(false); }, 20000);
+    var inner = done;
+    done = function (useTts) {
+      clearTimeout(safety);
+      inner(useTts);
+    };
     var pr = player.play();
     if (pr && pr.catch) {
       pr.catch(function () { done(true); });
@@ -309,16 +319,22 @@
   }
 
   function speak(text, onend, audioSrc) {
+    stopListen();
+    lockVoice(60000);
+    var wrap = function () {
+      lockVoice(1000);
+      if (onend) onend();
+    };
     if (!soundOn || (!text && !audioSrc)) {
-      if (onend) setTimeout(onend, 200);
+      setTimeout(wrap, 200);
       return;
     }
     if (audioSrc) {
-      playFile(audioSrc, text, onend);
+      playFile(audioSrc, text, wrap);
       return;
     }
     stopSpeak();
-    speakTts(text, onend);
+    speakTts(text, wrap);
   }
 
   function stopListen() {
@@ -332,32 +348,39 @@
 
   function startListen() {
     if (!speechSupported || !started) return;
+    if (Date.now() < voiceLockUntil) return;
+    if (document.body.dataset.state === "speaking") return;
+    if (els.scriptPanel && !els.scriptPanel.hidden) return;
     stopListen();
-    stopSpeak();
+    var seq = ++recognitionSeq;
     recognition = new SpeechRecognition();
     recognition.lang = "ru-RU";
     recognition.interimResults = true;
     recognition.continuous = false;
     recognition.maxAlternatives = 3;
     var finalText = "";
+    var handled = false;
 
     recognition.onstart = function () {
+      if (seq !== recognitionSeq) return;
       listening = true;
       setState("listening");
       els.interim.hidden = false;
       els.interim.textContent = "Говорите…";
     };
     recognition.onresult = function (ev) {
+      if (seq !== recognitionSeq) return;
       var interim = "";
       for (var i = ev.resultIndex; i < ev.results.length; i++) {
         var t = ev.results[i][0].transcript;
-        if (ev.results[i].isFinal) finalText += t;
+        if (ev.results[i].isFinal) finalText += t + " ";
         else interim += t;
       }
       els.interim.hidden = false;
       els.interim.textContent = (finalText || interim || "Говорите…").trim();
     };
     recognition.onerror = function (ev) {
+      if (seq !== recognitionSeq) return;
       listening = false;
       if (ev.error === "not-allowed") {
         toast("Нет доступа к микрофону — выберите кнопку или введите текст");
@@ -365,9 +388,17 @@
       setState("idle");
     };
     recognition.onend = function () {
+      if (seq !== recognitionSeq) return;
       listening = false;
+      if (handled) return;
+      if (Date.now() < voiceLockUntil || document.body.dataset.state === "speaking") {
+        setState("idle");
+        els.interim.hidden = true;
+        return;
+      }
       var text = (finalText || els.interim.textContent || "").trim();
       if (text && text !== "Говорите…") {
+        handled = true;
         handleUserText(text, "voice");
       } else {
         setState("idle");
@@ -379,6 +410,8 @@
 
   function afterPromptSpoken() {
     if (!autoListen || !speechSupported || !currentNode) return;
+    if (Date.now() < voiceLockUntil) return;
+    if (els.scriptPanel && !els.scriptPanel.hidden) return;
     if (currentNode.type === "solution" || currentNode.type === "lead" || (els.leadBox && !els.leadBox.hidden)) return;
     startListen();
   }
@@ -439,7 +472,8 @@
     if (sa && sa === sb && sa.length >= 3) return 7;
     if (a.length >= 3 && b.indexOf(a) !== -1) return 6;
     if (b.length >= 3 && a.indexOf(b) !== -1) return 5;
-    if (sa.length >= 3 && (sb.indexOf(sa) !== -1 || sa.indexOf(sb) !== -1)) return 5;
+    /* Нельзя матчить однобуквенные куски: «груз» содержит «у» из «как у вас устроено». */
+    if (sa.length >= 4 && sb.length >= 4 && (sb.indexOf(sa) !== -1 || sa.indexOf(sb) !== -1)) return 5;
     var n = Math.min(a.length, b.length);
     if (n >= 4) {
       var i = 0;
@@ -496,17 +530,70 @@
     };
   }
 
+  var SCRIPT_INTENT = /(?:сколько|стоим|цен[аеуыу]|бюджет|прайс|почем|почём|тариф|как\s+(?:это\s+)?работа|как\s+устроен|как\s+долго|\bсрок|когда\s+(?:будет\s+)?готов|дорого|дорог[аои]|подума|чем\s+лучш|чем\s+отлич|чем\s+обычн|подойд[её]|на\s+телефон|мобильн|смартфон|что\s+нужно\s+от|что\s+требуется|что\s+от\s+меня|не\s+хоч[еу]т?\s+говор|без\s+голоса|голосом\s+не)/i;
+
+  function hasScriptIntent(text) {
+    return SCRIPT_INTENT.test(normalize(text)) || SCRIPT_INTENT.test(text);
+  }
+
+  function wholeKeywordHit(text, keywords) {
+    var tokens = normalize(text).split(" ").filter(function (t) { return t.length >= 3; });
+    if (!tokens.length) return false;
+    var stemsT = tokens.map(stem);
+    var stop = { "как": 1, "это": 1, "для": 1, "или": 1, "что": 1, "чем": 1, "вас": 1, "ваш": 1, "мне": 1, "мой": 1, "моя": 1 };
+    var i, j, kt, sk;
+    for (i = 0; i < (keywords || []).length; i++) {
+      var kwn = normalize(keywords[i]);
+      if (!kwn) continue;
+      if (kwn.length >= 6 && normalize(text).indexOf(kwn) !== -1) return true;
+      var parts = kwn.split(" ").filter(function (t) { return t.length >= 3 && !stop[t]; });
+      for (j = 0; j < parts.length; j++) {
+        kt = parts[j];
+        sk = stem(kt);
+        if (sk.length < 4 && kt.length < 4) continue;
+        for (var t = 0; t < tokens.length; t++) {
+          if (tokens[t] === kt || (sk.length >= 4 && stemsT[t] === sk)) return true;
+          if (sk.length >= 4 && (tokens[t].indexOf(sk) === 0 || (stemsT[t].length >= 4 && sk.indexOf(stemsT[t]) === 0))) return true;
+        }
+      }
+    }
+    return false;
+  }
+
   function matchScript(text) {
     var items = scriptItems();
     if (!items.length) return null;
-    var wrapped = items.map(scriptAsOption);
+    var intent = hasScriptIntent(text);
     var best = null;
     var bestScore = 0;
-    wrapped.forEach(function (opt, i) {
-      var s = scoreOption(text, opt);
-      if (s > bestScore) { bestScore = s; best = items[i]; best._score = s; }
+    items.forEach(function (item) {
+      if (!wholeKeywordHit(text, (item.keywords || []).concat([item.chip, item.question]))) return;
+      var s = scoreOption(text, scriptAsOption(item));
+      if (s > bestScore) { bestScore = s; best = item; }
     });
-    return bestScore >= 8 ? best : null;
+    if (!best || bestScore < 12) return null;
+    if (!intent) return null;
+    best._score = bestScore;
+    return best;
+  }
+
+  function isPlausibleFunnelAnswer(option, optionScore, text) {
+    if (!option) return false;
+    if (optionScore >= 12) return true;
+    if (optionScore >= 5 && !hasScriptIntent(text)) return true;
+    return false;
+  }
+
+  function isFreeTextStep(node) {
+    return !!(node && (node.acceptUnmatched || node.id === "niche"));
+  }
+
+  function sharedNext(node) {
+    var nexts = [];
+    ((node && node.options) || []).forEach(function (o) {
+      if (o.next && nexts.indexOf(o.next) === -1) nexts.push(o.next);
+    });
+    return nexts.length === 1 ? nexts[0] : "";
   }
 
   function closeScriptPanel() {
@@ -518,15 +605,41 @@
     }
   }
 
+  var lastScriptId = "";
+  var lastScriptAt = 0;
+  var voiceLockUntil = 0;
+  var lastHeard = { text: "", at: 0 };
+  var recognitionSeq = 0;
+
+  function lockVoice(ms) {
+    voiceLockUntil = Date.now() + (ms || 1000);
+  }
+
+  function isDuplicateHeard(text) {
+    var n = normalize(text);
+    if (!n) return true;
+    var now = Date.now();
+    if (n === lastHeard.text && now - lastHeard.at < 2500) return true;
+    lastHeard = { text: n, at: now };
+    return false;
+  }
+
   function resumeAfterScript() {
     closeScriptPanel();
     setState("idle");
-    afterPromptSpoken();
+    lockVoice(1500);
+    /* Не включать микрофон автоматически: на Android он слышит эхо своей озвучки. */
   }
 
   function showScriptAnswer(item, source) {
     if (!item) return;
+    if (source === "voice" && item.id === lastScriptId && Date.now() - lastScriptAt < 8000) {
+      return;
+    }
+    lastScriptId = item.id;
+    lastScriptAt = Date.now();
     stopListen();
+    lockVoice(60000);
     failStreak = 0;
     track({
       type: "script",
@@ -582,44 +695,53 @@
 
   function handleUserText(text, source) {
     stopListen();
-    stopSpeak();
+    if (source === "voice" && document.body.dataset.state === "speaking") return;
+    if (source === "voice" && isDuplicateHeard(text)) return;
+    if (source !== "chip") stopSpeak();
     if (!currentNode) return;
     var script = matchScript(text);
     var option = (currentNode.type === "solution") ? null : matchOption(text, currentNode.options);
-    var scriptScore = script ? scoreOption(text, scriptAsOption(script)) : 0;
     var optionScore = option ? scoreOption(text, option) : 0;
-    if (script && scriptScore >= 8 && scriptScore >= optionScore) {
+    var funnelOk = isPlausibleFunnelAnswer(option, optionScore, text);
+    var after = (script && (funnelOk || isFreeTextStep(currentNode))) ? function () { showScriptAnswer(script, source); } : null;
+
+    /* И воронка, и вопрос из скрипта в одной фразе: «изучаю варианты, а какой бюджет». */
+    if (funnelOk && script) {
+      choose(option, text, source, after, { echo: source !== "button" && isFreeTextStep(currentNode) });
+      return;
+    }
+    if (script && !funnelOk) {
       showScriptAnswer(script, source);
       return;
     }
-    if (currentNode.type === "solution") {
-      if (script) showScriptAnswer(script, source);
+    if (currentNode.type === "solution") return;
+    if (option) {
+      choose(option, text, source, null, { echo: source !== "button" && isFreeTextStep(currentNode) });
       return;
     }
-    if (!option) {
-      failStreak += 1;
-      track({ type: "answer", nodeId: currentNode.id, question: currentNode.question, answer: text, source: source, matched: false });
-      if (failStreak >= 2) {
-        var fallback = (currentNode.options || []).find(function (o) { return o.id === "other" || o.catchall; });
-        if (fallback) {
-          toast("Запишу ваш вариант и пойду дальше");
-          choose(fallback, text, source);
-          return;
-        }
-        var nexts = [];
-        (currentNode.options || []).forEach(function (o) {
-          if (o.next && nexts.indexOf(o.next) === -1) nexts.push(o.next);
-        });
-        if (nexts.length === 1) {
-          toast("Запишу как есть и пойду дальше");
-          choose({ id: "own_text", label: text, tags: [], next: nexts[0] }, text, source);
-          return;
-        }
+    if (isFreeTextStep(currentNode)) {
+      var nxt = sharedNext(currentNode);
+      if (nxt) {
+        failStreak = 0;
+        choose({ id: "own_text", label: text, tags: ["other_niche", "services"], next: nxt }, text, source, after, { echo: true });
+        return;
       }
-      speak("Не расслышала. Выберите кнопку или повторите, пожалуйста.", afterPromptSpoken, COMMON_AUDIO.not_understood);
-      return;
     }
-    choose(option, text, source);
+    failStreak += 1;
+    track({ type: "answer", nodeId: currentNode.id, question: currentNode.question, answer: text, source: source, matched: false });
+    if (failStreak >= 2) {
+      var fallback = (currentNode.options || []).find(function (o) { return o.id === "other" || o.catchall; });
+      if (fallback) {
+        choose(fallback, text, source, after, { echo: true });
+        return;
+      }
+      var nxt2 = sharedNext(currentNode);
+      if (nxt2) {
+        choose({ id: "own_text", label: text, tags: [], next: nxt2 }, text, source, after, { echo: true });
+        return;
+      }
+    }
+    speak("Не расслышала. Выберите кнопку или повторите, пожалуйста.", afterPromptSpoken, COMMON_AUDIO.not_understood);
   }
 
   function recordAnswer(option, spoken, source) {
@@ -673,30 +795,43 @@
     return pkgs[scenario.defaultPackage] || pkgs[ids[0]];
   }
 
-  function choose(option, rawText, source) {
-    failStreak = 0;
-    var spoken = rawText || option.label;
-    recordAnswer(option, spoken, source);
+  function goAfterChoice(option, then) {
     var nextId = option.next;
     if (nextId === "package" || nextId === "__package__") {
       var pkg = pickPackage();
       if (!pkg) {
-        toast("В config.json нет пакетов для подбора");
+        toast("Не удалось подобрать формат. Позвоните нам — разберёмся.");
         return;
       }
       showSolution(pkg);
+      if (then) then();
       return;
     }
     var next = nextId && (scenario.nodes[nextId] || (scenario.packages && scenario.packages[nextId]));
     if (!next) {
-      toast("В конфигурации нет следующего шага. Проверьте JSON.");
+      toast("Не удалось перейти дальше. Попробуйте ещё раз или выберите кнопку.");
       return;
     }
     if (next.type === "solution" || next.price || (scenario.packages && scenario.packages[nextId])) {
       showSolution(next);
+      if (then) then();
       return;
     }
     showQuestion(next);
+    if (then) then();
+  }
+
+  function choose(option, rawText, source, then, opts) {
+    failStreak = 0;
+    var spoken = rawText || option.label;
+    recordAnswer(option, spoken, source);
+    var go = function () { goAfterChoice(option, then); };
+    if (opts && opts.echo && spoken) {
+      var phrase = String(spoken).replace(/[.?!…]+$/g, "").trim();
+      speak("Поняла, " + phrase + ".", go);
+      return;
+    }
+    go();
   }
 
   function pushHistory(question, answer) {
@@ -780,6 +915,23 @@
     window.location.href = href;
   }
 
+  function isPlaceholderPrice(v) {
+    return !v || /PRICE_|OWNER_|XXXX|укажите|заглушк/i.test(String(v));
+  }
+
+  function displayPrice(v) {
+    return isPlaceholderPrice(v) ? "Цену назовём при звонке" : String(v);
+  }
+
+  function visitorText(s) {
+    if (!s) return "";
+    return String(s)
+      .replace(/PRICE_[A-Z0-9_]+/g, "")
+      .replace(/укажите в config\.json[^.?!]*/gi, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
   function showSolution(node) {
     stopListen();
     currentNode = node;
@@ -789,8 +941,8 @@
     els.solution.hidden = false;
     els.solutionVisual.textContent = node.emoji || "✨";
     els.solutionTitle.textContent = node.title || "Готово";
-    els.solutionPrice.textContent = node.price || "";
-    els.solutionBody.textContent = node.description || "";
+    els.solutionPrice.textContent = displayPrice(node.price);
+    els.solutionBody.textContent = visitorText(node.description || "");
     var hasLead = Boolean(scenario.lead);
     if (els.solutionNext) {
       els.solutionNext.hidden = hasLead;
@@ -815,7 +967,10 @@
     els.leadKicker.textContent = lead.kicker || "С вами свяжутся";
     els.leadTitle.textContent = lead.title || "Оставьте номер WhatsApp";
     els.leadText.textContent = lead.text || "";
-    if (els.leadSubmit) els.leadSubmit.textContent = lead.button || "Написать в WhatsApp";
+    if (els.leadSubmit) {
+      els.leadSubmit.textContent = lead.button || "Написать в WhatsApp";
+      refreshLeadHref();
+    }
     if (els.leadName) {
       els.leadName.value = "";
       els.leadName.placeholder = lead.namePlaceholder || "Как к вам обращаться";
@@ -857,26 +1012,29 @@
       phone: phone,
       answers: formatAnswersForMessage(),
       package: pkg.title || "",
-      price: pkg.price || ""
+      price: displayPrice(pkg.price)
     }).trim();
   }
 
-  function openOwnerWhatsApp(name, phone) {
-    var message = buildLeadMessage(name, phone);
+  function whatsappHref(name, phone) {
+    var message = buildLeadMessage(name || "", phone || "");
     var digits = ownerWhatsAppDigits();
     if (!digits) {
-      toast("Укажите ownerWhatsApp в config.json (сейчас OWNER_WHATSAPP). Сообщение уже собрано.");
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(message).catch(function () {});
-      }
-      return false;
+      console.warn("ownerWhatsApp в config.json ещё не задан (сейчас заглушка OWNER_WHATSAPP). Открываю https://wa.me/?text=… — человек сам выберет контакт.");
+      return "https://wa.me/?text=" + encodeURIComponent(message);
     }
-    var url = "https://wa.me/" + digits + "?text=" + encodeURIComponent(message);
-    window.location.href = url;
-    return true;
+    return "https://wa.me/" + digits + "?text=" + encodeURIComponent(message);
   }
 
-  function submitLead(name, phone) {
+  function refreshLeadHref() {
+    if (!els.leadSubmit) return;
+    var name = els.leadName ? els.leadName.value : "";
+    var phone = els.leadPhone ? els.leadPhone.value : "";
+    els.leadSubmit.setAttribute("href", whatsappHref(name, phone));
+    els.leadSubmit.setAttribute("target", "_self");
+  }
+
+  function persistLead(name, phone) {
     var lead = {
       t: new Date().toISOString(),
       preset: presetId,
@@ -891,12 +1049,17 @@
     leads.push(lead);
     saveStore(STORAGE_LEADS, leads);
     track({ type: "conversion", action: "whatsapp_lead", nodeId: chosenPackage && chosenPackage.id, question: chosenPackage && chosenPackage.title, answer: phone });
-    var opened = openOwnerWhatsApp(name, phone);
-    speak(opened
-      ? "Открываю WhatsApp. Осталось нажать Отправить."
-      : "Заявка сохранена. Подставьте номер WhatsApp в конфигурации.",
-      null,
-      opened ? COMMON_AUDIO.whatsapp_open : COMMON_AUDIO.lead_accepted);
+  }
+
+  function openOwnerWhatsApp(name, phone) {
+    window.location.href = whatsappHref(name, phone);
+    return true;
+  }
+
+  function submitLead(name, phone) {
+    persistLead(name, phone);
+    if (els.leadSubmit) els.leadSubmit.setAttribute("href", whatsappHref(name, phone));
+    openOwnerWhatsApp(name, phone);
   }
 
   function renderActions(node) {
@@ -1059,24 +1222,41 @@
       });
     }
 
+    function readLeadFields() {
+      var name = ((els.leadName && els.leadName.value) || "").trim();
+      var phone = ((els.leadPhone && els.leadPhone.value) || "").trim();
+      var digits = phone.replace(/\D/g, "");
+      if (name.length < 2) {
+        if (els.leadError) { els.leadError.hidden = false; els.leadError.textContent = "Укажите имя"; }
+        return null;
+      }
+      if (digits.length < 10) {
+        if (els.leadError) { els.leadError.hidden = false; els.leadError.textContent = "Укажите номер WhatsApp полностью"; }
+        return null;
+      }
+      if (els.leadError) els.leadError.hidden = true;
+      return { name: name, phone: phone };
+    }
+    if (els.leadName) els.leadName.addEventListener("input", refreshLeadHref);
+    if (els.leadPhone) els.leadPhone.addEventListener("input", refreshLeadHref);
     if (els.leadForm) {
       els.leadForm.addEventListener("submit", function (e) {
         e.preventDefault();
-        var name = (els.leadName.value || "").trim();
-        var phone = (els.leadPhone.value || "").trim();
-        var digits = phone.replace(/\D/g, "");
-        if (name.length < 2) {
-          els.leadError.hidden = false;
-          els.leadError.textContent = "Укажите имя";
+        var v = readLeadFields();
+        if (!v) return;
+        submitLead(v.name, v.phone);
+      });
+    }
+    if (els.leadSubmit) {
+      els.leadSubmit.addEventListener("click", function (e) {
+        var v = readLeadFields();
+        if (!v) {
+          e.preventDefault();
           return;
         }
-        if (digits.length < 10) {
-          els.leadError.hidden = false;
-          els.leadError.textContent = "Укажите номер WhatsApp полностью";
-          return;
-        }
-        els.leadError.hidden = true;
-        submitLead(name, phone);
+        persistLead(v.name, v.phone);
+        els.leadSubmit.setAttribute("href", whatsappHref(v.name, v.phone));
+        els.leadSubmit.setAttribute("target", "_self");
       });
     }
 
@@ -1184,6 +1364,26 @@
     els.startOverlay.addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onFirstTap(); }
     });
+    window.__vn = {
+      handleUserText: function (t, src) { return handleUserText(t, src || "voice"); },
+      start: function () { if (!started) onFirstTap(); },
+      question: function () { return els.question ? els.question.textContent : ""; },
+      scriptOpen: function () { return !!(els.scriptPanel && !els.scriptPanel.hidden); },
+      scriptQ: function () { return els.scriptQ ? els.scriptQ.textContent : ""; },
+      solutionOpen: function () { return !!(els.solution && !els.solution.hidden); },
+      solutionTitle: function () { return els.solutionTitle ? els.solutionTitle.textContent : ""; },
+      price: function () { return els.solutionPrice ? els.solutionPrice.textContent : ""; },
+      description: function () { return els.solutionBody ? els.solutionBody.textContent : ""; },
+      leadOpen: function () { return !!(els.leadBox && !els.leadBox.hidden); },
+      leadHref: function () { return els.leadSubmit ? els.leadSubmit.getAttribute("href") : ""; },
+      answers: function () { return answers.slice(); },
+      listening: function () { return listening; },
+      state: function () { return document.body.dataset.state || ""; },
+      nodeId: function () { return currentNode && currentNode.id; },
+      dismissScript: function () { stopSpeak(); resumeAfterScript(); },
+      restart: restart,
+      matchScript: function (t) { var m = matchScript(t); return m ? { id: m.id, question: m.question, score: m._score } : null; }
+    };
   }
 
   fetch(configUrl(), { cache: "no-cache" })

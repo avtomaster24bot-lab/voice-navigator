@@ -404,6 +404,15 @@ body[data-state="speaking"] .status { color: var(--accent); }
   overflow-y: auto;
 }
 
+a.btn {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  color: inherit;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
 .btn {
   min-height: 50px;
   border-radius: 16px;
