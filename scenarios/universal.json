@@ -19,7 +19,8 @@
     "telegramUrl": ""
   },
   "greeting": {
-    "text": "Здравствуйте! Я помогу найти то, что вам нужно, за несколько секунд. Скажите голосом или выберите: что вас интересует?"
+    "text": "Здравствуйте! Я помогу найти то, что вам нужно, за несколько секунд. Скажите голосом или выберите: что вас интересует?",
+    "audio": "audio/universal/greeting.mp3"
   },
   "startNode": "start",
   "nodes": {
@@ -84,7 +85,8 @@
           ],
           "next": "other_what"
         }
-      ]
+      ],
+      "audio": "audio/universal/start.mp3"
     },
     "buy_what": {
       "id": "buy_what",
@@ -125,7 +127,8 @@
           ],
           "next": "solution_c"
         }
-      ]
+      ],
+      "audio": "audio/universal/buy_what.mp3"
     },
     "price_what": {
       "id": "price_what",
@@ -166,7 +169,8 @@
           ],
           "next": "solution_c"
         }
-      ]
+      ],
+      "audio": "audio/universal/price_what.mp3"
     },
     "other_what": {
       "id": "other_what",
@@ -208,7 +212,8 @@
           ],
           "next": "solution_contact"
         }
-      ]
+      ],
+      "audio": "audio/universal/other_what.mp3"
     },
     "solution_a": {
       "id": "solution_a",
@@ -226,7 +231,8 @@
         "download"
       ],
       "downloadLabel": "📄 Скачать описание",
-      "downloadName": "kategoriya-a"
+      "downloadName": "kategoriya-a",
+      "audio": "audio/universal/solution_a.mp3"
     },
     "solution_b": {
       "id": "solution_b",
@@ -244,7 +250,8 @@
         "download"
       ],
       "downloadLabel": "📄 Скачать описание",
-      "downloadName": "kategoriya-b"
+      "downloadName": "kategoriya-b",
+      "audio": "audio/universal/solution_b.mp3"
     },
     "solution_c": {
       "id": "solution_c",
@@ -262,7 +269,8 @@
         "download"
       ],
       "downloadLabel": "📄 Скачать описание",
-      "downloadName": "kategoriya-v"
+      "downloadName": "kategoriya-v",
+      "audio": "audio/universal/solution_c.mp3"
     },
     "solution_contact": {
       "id": "solution_contact",
@@ -279,7 +287,8 @@
         "book"
       ],
       "downloadLabel": "📄 Контакты",
-      "downloadName": "kontakty"
+      "downloadName": "kontakty",
+      "audio": "audio/universal/solution_contact.mp3"
     }
   }
 }

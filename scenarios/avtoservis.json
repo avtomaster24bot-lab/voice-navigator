@@ -19,7 +19,8 @@
     "telegramUrl": ""
   },
   "greeting": {
-    "text": "Здравствуйте! Я помогу с обслуживанием автомобиля за несколько секунд. Скажите голосом или выберите: что с машиной?"
+    "text": "Здравствуйте! Я помогу с обслуживанием автомобиля за несколько секунд. Скажите голосом или выберите: что с машиной?",
+    "audio": "audio/avtoservis/greeting.mp3"
   },
   "startNode": "start",
   "nodes": {
@@ -84,7 +85,8 @@
           ],
           "next": "price_type"
         }
-      ]
+      ],
+      "audio": "audio/avtoservis/start.mp3"
     },
     "to_type": {
       "id": "to_type",
@@ -127,7 +129,8 @@
           ],
           "next": "solution_diag"
         }
-      ]
+      ],
+      "audio": "audio/avtoservis/to_type.mp3"
     },
     "repair_type": {
       "id": "repair_type",
@@ -173,7 +176,8 @@
           ],
           "next": "solution_brakes"
         }
-      ]
+      ],
+      "audio": "audio/avtoservis/repair_type.mp3"
     },
     "tires_type": {
       "id": "tires_type",
@@ -215,7 +219,8 @@
           ],
           "next": "solution_store"
         }
-      ]
+      ],
+      "audio": "audio/avtoservis/tires_type.mp3"
     },
     "price_type": {
       "id": "price_type",
@@ -252,7 +257,8 @@
           ],
           "next": "solution_mount"
         }
-      ]
+      ],
+      "audio": "audio/avtoservis/price_type.mp3"
     },
     "solution_oil": {
       "id": "solution_oil",
@@ -268,7 +274,8 @@
         "book",
         "download"
       ],
-      "downloadName": "avto-maslo"
+      "downloadName": "avto-maslo",
+      "audio": "audio/avtoservis/solution_oil.mp3"
     },
     "solution_to": {
       "id": "solution_to",
@@ -284,7 +291,8 @@
         "book",
         "download"
       ],
-      "downloadName": "avto-to"
+      "downloadName": "avto-to",
+      "audio": "audio/avtoservis/solution_to.mp3"
     },
     "solution_diag": {
       "id": "solution_diag",
@@ -300,7 +308,8 @@
         "book",
         "download"
       ],
-      "downloadName": "avto-diagnostika"
+      "downloadName": "avto-diagnostika",
+      "audio": "audio/avtoservis/solution_diag.mp3"
     },
     "solution_engine": {
       "id": "solution_engine",
@@ -316,7 +325,8 @@
         "book",
         "download"
       ],
-      "downloadName": "avto-dvigatel"
+      "downloadName": "avto-dvigatel",
+      "audio": "audio/avtoservis/solution_engine.mp3"
     },
     "solution_suspension": {
       "id": "solution_suspension",
@@ -332,7 +342,8 @@
         "book",
         "download"
       ],
-      "downloadName": "avto-hodovaya"
+      "downloadName": "avto-hodovaya",
+      "audio": "audio/avtoservis/solution_suspension.mp3"
     },
     "solution_brakes": {
       "id": "solution_brakes",
@@ -348,7 +359,8 @@
         "book",
         "download"
       ],
-      "downloadName": "avto-tormoza"
+      "downloadName": "avto-tormoza",
+      "audio": "audio/avtoservis/solution_brakes.mp3"
     },
     "solution_mount": {
       "id": "solution_mount",
@@ -364,7 +376,8 @@
         "book",
         "download"
       ],
-      "downloadName": "avto-shinomontazh"
+      "downloadName": "avto-shinomontazh",
+      "audio": "audio/avtoservis/solution_mount.mp3"
     },
     "solution_buy_tires": {
       "id": "solution_buy_tires",
@@ -380,7 +393,8 @@
         "book",
         "download"
       ],
-      "downloadName": "avto-shiny"
+      "downloadName": "avto-shiny",
+      "audio": "audio/avtoservis/solution_buy_tires.mp3"
     },
     "solution_store": {
       "id": "solution_store",
@@ -396,7 +410,8 @@
         "book",
         "download"
       ],
-      "downloadName": "avto-hranenie"
+      "downloadName": "avto-hranenie",
+      "audio": "audio/avtoservis/solution_store.mp3"
     }
   }
 }

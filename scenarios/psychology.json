@@ -19,7 +19,8 @@
     "telegramUrl": ""
   },
   "greeting": {
-    "text": "Здравствуйте! Это «Код счастливой жизни». Я помогу выбрать формат работы за несколько секунд. Скажите голосом или выберите: что вас интересует?"
+    "text": "Здравствуйте! Это «Код счастливой жизни». Я помогу выбрать формат работы за несколько секунд. Скажите голосом или выберите: что вас интересует?",
+    "audio": "audio/psychology/greeting.mp3"
   },
   "startNode": "start",
   "nodes": {
@@ -84,7 +85,8 @@
           ],
           "next": "solution_contact"
         }
-      ]
+      ],
+      "audio": "audio/psychology/start.mp3"
     },
     "book_what": {
       "id": "book_what",
@@ -131,7 +133,8 @@
           ],
           "next": "solution_lila"
         }
-      ]
+      ],
+      "audio": "audio/psychology/book_what.mp3"
     },
     "price_what": {
       "id": "price_what",
@@ -181,7 +184,8 @@
           ],
           "next": "solution_lila"
         }
-      ]
+      ],
+      "audio": "audio/psychology/price_what.mp3"
     },
     "learn_what": {
       "id": "learn_what",
@@ -223,7 +227,8 @@
           ],
           "next": "solution_mini"
         }
-      ]
+      ],
+      "audio": "audio/psychology/learn_what.mp3"
     },
     "solution_session": {
       "id": "solution_session",
@@ -241,7 +246,8 @@
         "download"
       ],
       "downloadLabel": "📄 Описание сессии",
-      "downloadName": "kod-sessiya"
+      "downloadName": "kod-sessiya",
+      "audio": "audio/psychology/solution_session.mp3"
     },
     "solution_diag": {
       "id": "solution_diag",
@@ -258,7 +264,8 @@
         "whatsapp",
         "download"
       ],
-      "downloadName": "kod-diagnostika"
+      "downloadName": "kod-diagnostika",
+      "audio": "audio/psychology/solution_diag.mp3"
     },
     "solution_lila": {
       "id": "solution_lila",
@@ -275,7 +282,8 @@
         "whatsapp",
         "download"
       ],
-      "downloadName": "kod-lila"
+      "downloadName": "kod-lila",
+      "audio": "audio/psychology/solution_lila.mp3"
     },
     "solution_learn": {
       "id": "solution_learn",
@@ -290,7 +298,8 @@
         "book",
         "download"
       ],
-      "downloadName": "kod-obuchenie"
+      "downloadName": "kod-obuchenie",
+      "audio": "audio/psychology/solution_learn.mp3"
     },
     "solution_training": {
       "id": "solution_training",
@@ -305,7 +314,8 @@
         "book",
         "download"
       ],
-      "downloadName": "kod-trening"
+      "downloadName": "kod-trening",
+      "audio": "audio/psychology/solution_training.mp3"
     },
     "solution_module": {
       "id": "solution_module",
@@ -320,7 +330,8 @@
         "book",
         "download"
       ],
-      "downloadName": "kod-modul"
+      "downloadName": "kod-modul",
+      "audio": "audio/psychology/solution_module.mp3"
     },
     "solution_mini": {
       "id": "solution_mini",
@@ -335,7 +346,8 @@
         "book",
         "download"
       ],
-      "downloadName": "kod-mini"
+      "downloadName": "kod-mini",
+      "audio": "audio/psychology/solution_mini.mp3"
     },
     "solution_contact": {
       "id": "solution_contact",
@@ -351,7 +363,8 @@
         "call",
         "whatsapp"
       ],
-      "downloadName": "kod-kontakt"
+      "downloadName": "kod-kontakt",
+      "audio": "audio/psychology/solution_contact.mp3"
     }
   }
 }

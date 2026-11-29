@@ -19,7 +19,8 @@
     "telegramUrl": ""
   },
   "greeting": {
-    "text": "Здравствуйте! Это ВЕЗУ — грузоперевозки по Казахстану, до трёх тонн. Я помогу оформить заказ за несколько секунд. Скажите голосом или выберите: что вас интересует?"
+    "text": "Здравствуйте! Это ВЕЗУ — грузоперевозки по Казахстану, до трёх тонн. Я помогу оформить заказ за несколько секунд. Скажите голосом или выберите: что вас интересует?",
+    "audio": "audio/vezu/greeting.mp3"
   },
   "startNode": "start",
   "nodes": {
@@ -86,7 +87,8 @@
           ],
           "next": "other_what"
         }
-      ]
+      ],
+      "audio": "audio/vezu/start.mp3"
     },
     "cargo_type": {
       "id": "cargo_type",
@@ -147,7 +149,8 @@
           ],
           "next": "solution_cargo"
         }
-      ]
+      ],
+      "audio": "audio/vezu/cargo_type.mp3"
     },
     "cargo_price": {
       "id": "cargo_price",
@@ -199,7 +202,8 @@
           ],
           "next": "solution_cargo"
         }
-      ]
+      ],
+      "audio": "audio/vezu/cargo_price.mp3"
     },
     "other_what": {
       "id": "other_what",
@@ -245,7 +249,8 @@
           ],
           "next": "solution_contact"
         }
-      ]
+      ],
+      "audio": "audio/vezu/other_what.mp3"
     },
     "solution_move": {
       "id": "solution_move",
@@ -263,7 +268,8 @@
         "download"
       ],
       "downloadLabel": "📄 Скачать памятку по переезду",
-      "downloadName": "vezu-pereezd"
+      "downloadName": "vezu-pereezd",
+      "audio": "audio/vezu/solution_move.mp3"
     },
     "solution_build": {
       "id": "solution_build",
@@ -281,7 +287,8 @@
         "download"
       ],
       "downloadLabel": "📄 Скачать описание",
-      "downloadName": "vezu-stroymaterialy"
+      "downloadName": "vezu-stroymaterialy",
+      "audio": "audio/vezu/solution_build.mp3"
     },
     "solution_furniture": {
       "id": "solution_furniture",
@@ -299,7 +306,8 @@
         "download"
       ],
       "downloadLabel": "📄 Скачать описание",
-      "downloadName": "vezu-mebel"
+      "downloadName": "vezu-mebel",
+      "audio": "audio/vezu/solution_furniture.mp3"
     },
     "solution_cargo": {
       "id": "solution_cargo",
@@ -317,7 +325,8 @@
         "download"
       ],
       "downloadLabel": "📄 Скачать описание",
-      "downloadName": "vezu-gruz"
+      "downloadName": "vezu-gruz",
+      "audio": "audio/vezu/solution_cargo.mp3"
     },
     "solution_kaspi": {
       "id": "solution_kaspi",
@@ -334,7 +343,8 @@
         "download"
       ],
       "downloadLabel": "📄 Памятка по оплате",
-      "downloadName": "vezu-kaspi"
+      "downloadName": "vezu-kaspi",
+      "audio": "audio/vezu/solution_kaspi.mp3"
     },
     "solution_contact": {
       "id": "solution_contact",
@@ -350,7 +360,8 @@
         "telegram",
         "book"
       ],
-      "downloadName": "vezu-kontakty"
+      "downloadName": "vezu-kontakty",
+      "audio": "audio/vezu/solution_contact.mp3"
     }
   }
 }

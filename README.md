@@ -29,7 +29,7 @@ python3 -m http.server 8080
 
 - Приветствие озвучивается после первого нажатия на экран (так требуют браузеры).
 - Распознавание речи: Web Speech API, язык `ru-RU`. Если браузер не умеет (часто Firefox и часть iPhone), остаются кнопки и ввод текстом.
-- Озвучка ответов: `speechSynthesis`, голос `ru-RU`, тумблер звука в шапке запоминается.
+- Озвучка: предзаписанные нейросетевые MP3 (`ru-RU-SvetlanaNeural`, темп −5%), один HTMLAudioElement. Браузерный `speechSynthesis` — только если файла нет; тогда берётся лучший голос с Google/Neural/Online в названии. Тумблер звука в шапке запоминается.
 - Крупный пульсирующий микрофон, 3–4 кнопки, всегда доступны «🎤 Своё» и «⌨️ Ввести текстом».
 - Произнесённый ответ сопоставляется с вариантами по ключевым словам (нечётко: нормализация `ё→е`, вхождение корня).
 - Финальный экран — одна карточка, не список. Действия: позвонить, WhatsApp, Telegram, записаться (только имя и телефон), скачать описание.
@@ -56,6 +56,7 @@ python3 -m http.server 8080
   "type": "question",
   "question": "Что вас интересует?",
   "speak": "Текст для озвучки, если он отличается от надписи на экране.",
+  "audio": "audio/moy-biznes/start.mp3",
   "options": [
     {
       "id": "buy",
@@ -125,6 +126,22 @@ python3 -m http.server 8080
 
 Цели: `vn_answer`, `vn_call`, `vn_whatsapp`, `vn_telegram`, `vn_book`, `vn_download`.
 
+
+## Как пересобрать озвучку
+
+Фиксированные фразы (приветствие, каждый вопрос, каждая карточка, служебные реплики вроде «не расслышала») лежат в `audio/<пресет>/<id>.mp3` и `audio/common/`. На Android встроенный `speechSynthesis` часто звучит обрывисто, поэтому сайт играет эти файлы, а не синтез в браузере.
+
+После правки текстов в `scenarios/*.json` или фраз в `scripts/gen_audio.py` (словарь `COMMON`) запустите:
+
+```bash
+pip install edge-tts
+python3 scripts/gen_audio.py
+```
+
+Скрипт обращается к Microsoft Edge TTS, пишет MP3 (моно, 24 кГц, 48 кбит/с), проставляет поле `audio` в JSON и обновляет `audio/manifest.json`. Без изменений текст не пересобирается; принудительно — `python3 scripts/gen_audio.py --force`.
+
+Голос по умолчанию — `ru-RU-SvetlanaNeural`, темп `-5%` (чуть медленнее и теплее). `ru-RU-DariyaNeural` в текущем каталоге edge-tts недоступен. Другой голос: `--voice … --rate -5%`.
+
 ## Браузеры и ограничения
 
 - Распознавание речи лучше всего работает в Google Chrome / Chromium на Android и на компьютере, по жесту пользователя и с разрешением на микрофон.
@@ -138,10 +155,11 @@ python3 -m http.server 8080
 index.html
 styles.css
 app.js
-scenarios/universal.json
-scenarios/vezu.json
-scenarios/avtoservis.json
-scenarios/psychology.json
+scripts/gen_audio.py
+scenarios/*.json
+audio/manifest.json
+audio/common/*.mp3
+audio/<preset>/*.mp3
 assets/favicon.svg
 ```
 

@@ -1,0 +1,308 @@
+{
+  "voice": "ru-RU-SvetlanaNeural",
+  "rate": "-5%",
+  "note": "Предзаписанная нейроозвучка. ru-RU-DariyaNeural в каталоге edge-tts сейчас недоступен.",
+  "totalBytes": 2631744,
+  "files": {
+    "common/not_understood": {
+      "text": "Не расслышала. Выберите кнопку или повторите, пожалуйста.",
+      "file": "audio/common/not_understood.mp3",
+      "bytes": 36576,
+      "hash": "b0fbaee79f96ef8a"
+    },
+    "common/lead_accepted": {
+      "text": "Заявка принята. Мы свяжемся с вами.",
+      "file": "audio/common/lead_accepted.mp3",
+      "bytes": 30384,
+      "hash": "6ee2d279a7253fc4"
+    },
+    "avtoservis/greeting": {
+      "text": "Здравствуйте! Я помогу с обслуживанием автомобиля за несколько секунд. Скажите голосом или выберите: что с машиной?",
+      "file": "audio/avtoservis/greeting.mp3",
+      "bytes": 63216,
+      "hash": "ed9f7b62d55559f7"
+    },
+    "avtoservis/start": {
+      "text": "Что с машиной? Техническое обслуживание, ремонт, шины или узнать цену.",
+      "file": "audio/avtoservis/start.mp3",
+      "bytes": 44640,
+      "hash": "765fae24d99cd495"
+    },
+    "avtoservis/to_type": {
+      "text": "Какое обслуживание нужно? Замена масла, ТО по регламенту или диагностика.",
+      "file": "audio/avtoservis/to_type.mp3",
+      "bytes": 43344,
+      "hash": "978e412e0d1a8004"
+    },
+    "avtoservis/repair_type": {
+      "text": "Что беспокоит? Двигатель, ходовая или тормоза. Или скажите своё.",
+      "file": "audio/avtoservis/repair_type.mp3",
+      "bytes": 48960,
+      "hash": "3a6f67f2fb9cbbf2"
+    },
+    "avtoservis/tires_type": {
+      "text": "Что нужно по шинам? Шиномонтаж, купить шины или сезонное хранение.",
+      "file": "audio/avtoservis/tires_type.mp3",
+      "bytes": 41040,
+      "hash": "28e07718262afaf9"
+    },
+    "avtoservis/price_type": {
+      "text": "На какую услугу узнать цену? ТО, ремонт или шины.",
+      "file": "audio/avtoservis/price_type.mp3",
+      "bytes": 38160,
+      "hash": "5590270d0ba13ad8"
+    },
+    "avtoservis/solution_oil": {
+      "text": "Нашёл! Замена масла — запишем и назовём цену по вашему автомобилю. Что сделаем сейчас?",
+      "file": "audio/avtoservis/solution_oil.mp3",
+      "bytes": 55296,
+      "hash": "05049d7c95e1f46b"
+    },
+    "avtoservis/solution_to": {
+      "text": "Нашёл! Сделаем ТО по регламенту и заранее согласуем смету. Что сделаем сейчас?",
+      "file": "audio/avtoservis/solution_to.mp3",
+      "bytes": 52272,
+      "hash": "1cfae3f1f959d228"
+    },
+    "avtoservis/solution_diag": {
+      "text": "Нашёл! Сначала диагностика — потом честный список работ. Что сделаем сейчас?",
+      "file": "audio/avtoservis/solution_diag.mp3",
+      "bytes": 52128,
+      "hash": "e84786016dc17cc8"
+    },
+    "avtoservis/solution_engine": {
+      "text": "Нашёл! По двигателю сначала найдём причину, затем согласуем ремонт. Что сделаем сейчас?",
+      "file": "audio/avtoservis/solution_engine.mp3",
+      "bytes": 54000,
+      "hash": "703b7aa27fd74a9f"
+    },
+    "avtoservis/solution_suspension": {
+      "text": "Нашёл! По ходовой осмотрим на подъёмнике и согласуем работы. Что сделаем сейчас?",
+      "file": "audio/avtoservis/solution_suspension.mp3",
+      "bytes": 52272,
+      "hash": "4cecbfb17292da75"
+    },
+    "avtoservis/solution_brakes": {
+      "text": "Нашёл! По тормозам проверим всё и скажем, что нужно заменить. Что сделаем сейчас?",
+      "file": "audio/avtoservis/solution_brakes.mp3",
+      "bytes": 50976,
+      "hash": "844f55ead29e6012"
+    },
+    "avtoservis/solution_mount": {
+      "text": "Нашёл! Сделаем шиномонтаж и балансировку. Что сделаем сейчас?",
+      "file": "audio/avtoservis/solution_mount.mp3",
+      "bytes": 46800,
+      "hash": "646266ad6cccf28f"
+    },
+    "avtoservis/solution_buy_tires": {
+      "text": "Нашёл! Подберём шины под ваш размер и бюджет. Что сделаем сейчас?",
+      "file": "audio/avtoservis/solution_buy_tires.mp3",
+      "bytes": 47232,
+      "hash": "4d0583c5b1eaf7fe"
+    },
+    "avtoservis/solution_store": {
+      "text": "Нашёл! Примем шины на сезонное хранение. Что сделаем сейчас?",
+      "file": "audio/avtoservis/solution_store.mp3",
+      "bytes": 45072,
+      "hash": "e11b48ddb19887d2"
+    },
+    "psychology/greeting": {
+      "text": "Здравствуйте! Это «Код счастливой жизни». Я помогу выбрать формат работы за несколько секунд. Скажите голосом или выберите: что вас интересует?",
+      "file": "audio/psychology/greeting.mp3",
+      "bytes": 83088,
+      "hash": "af04e3cd51f435a1"
+    },
+    "psychology/start": {
+      "text": "Что вас интересует? Записаться, узнать цены, обучение или связаться с Мариной.",
+      "file": "audio/psychology/start.mp3",
+      "bytes": 48960,
+      "hash": "57bbffc5aa06bf62"
+    },
+    "psychology/book_what": {
+      "text": "На какой формат записаться? Индивидуальная сессия, диагностика тридцать минут или игра Лила.",
+      "file": "audio/psychology/book_what.mp3",
+      "bytes": 49536,
+      "hash": "312b2dd592418a5c"
+    },
+    "psychology/price_what": {
+      "text": "Цену какого формата показать? Сессия, диагностика, обучение или игра Лила.",
+      "file": "audio/psychology/price_what.mp3",
+      "bytes": 47088,
+      "hash": "ab690adfbfbc910d"
+    },
+    "psychology/learn_what": {
+      "text": "Какой формат обучения? Тренинг, модуль или мини-тренинг.",
+      "file": "audio/psychology/learn_what.mp3",
+      "bytes": 39312,
+      "hash": "76a923e4de45f170"
+    },
+    "psychology/solution_session": {
+      "text": "Нашёл! Индивидуальная сессия стоит десять тысяч рублей. Дальше удобнее написать Марине в Телеграм или оставить заявку.",
+      "file": "audio/psychology/solution_session.mp3",
+      "bytes": 64368,
+      "hash": "835118c38a51e6cc"
+    },
+    "psychology/solution_diag": {
+      "text": "Нашёл! Диагностика тридцать минут стоит одну тысячу рублей. Можно написать Марине в Телеграм.",
+      "file": "audio/psychology/solution_diag.mp3",
+      "bytes": 56304,
+      "hash": "71bd42955eed7b50"
+    },
+    "psychology/solution_lila": {
+      "text": "Нашёл! Игра Лила стоит три тысячи пятьсот рублей. Напишите Марине в Телеграм или оставьте заявку.",
+      "file": "audio/psychology/solution_lila.mp3",
+      "bytes": 57744,
+      "hash": "a9b1fb242fab175c"
+    },
+    "psychology/solution_learn": {
+      "text": "Нашёл! Обучение: мини-тренинг от тысячи до полутора тысяч, тренинг пять тысяч, модуль шестнадцать тысяч рублей. Напишите Марине, подберём формат.",
+      "file": "audio/psychology/solution_learn.mp3",
+      "bytes": 77904,
+      "hash": "4b167d473c19023f"
+    },
+    "psychology/solution_training": {
+      "text": "Нашёл! Тренинг стоит пять тысяч рублей. Напишите Марине в Телеграм или оставьте имя и телефон.",
+      "file": "audio/psychology/solution_training.mp3",
+      "bytes": 58320,
+      "hash": "c2f986fa8a6d7a47"
+    },
+    "psychology/solution_module": {
+      "text": "Нашёл! Модуль стоит шестнадцать тысяч рублей. Напишите Марине в Телеграм.",
+      "file": "audio/psychology/solution_module.mp3",
+      "bytes": 48528,
+      "hash": "a6b22c0fc9c51d66"
+    },
+    "psychology/solution_mini": {
+      "text": "Нашёл! Мини-тренинг стоит от одной тысячи до полутора тысяч рублей. Напишите Марине в Телеграм.",
+      "file": "audio/psychology/solution_mini.mp3",
+      "bytes": 54864,
+      "hash": "ed3b6f8e9b244105"
+    },
+    "psychology/solution_contact": {
+      "text": "Конечно. Напишите Марине в Телеграм или оставьте имя и телефон, и она свяжется с вами.",
+      "file": "audio/psychology/solution_contact.mp3",
+      "bytes": 47088,
+      "hash": "52c9a278d298f432"
+    },
+    "universal/greeting": {
+      "text": "Здравствуйте! Я помогу найти то, что вам нужно, за несколько секунд. Скажите голосом или выберите: что вас интересует?",
+      "file": "audio/universal/greeting.mp3",
+      "bytes": 66240,
+      "hash": "9ee5c780b57be223"
+    },
+    "universal/start": {
+      "text": "Что вас интересует? Купить или заказать, узнать цену, связаться или другой вариант.",
+      "file": "audio/universal/start.mp3",
+      "bytes": 48240,
+      "hash": "d3fb2ca76d5605e6"
+    },
+    "universal/buy_what": {
+      "text": "Отлично. Что именно вас интересует? Категория А, Б или В. Или скажите своё.",
+      "file": "audio/universal/buy_what.mp3",
+      "bytes": 63648,
+      "hash": "768978a075f160ce"
+    },
+    "universal/price_what": {
+      "text": "На какую категорию рассчитать цену? А, Б или В.",
+      "file": "audio/universal/price_what.mp3",
+      "bytes": 34560,
+      "hash": "e679f0ae71d2af1e"
+    },
+    "universal/other_what": {
+      "text": "Хорошо. Выберите ближайшую тему или скажите своё.",
+      "file": "audio/universal/other_what.mp3",
+      "bytes": 33984,
+      "hash": "dea4c5dd000c536f"
+    },
+    "universal/solution_a": {
+      "text": "Нашёл! Вот что подходит: категория А, стандарт. Что сделаем сейчас?",
+      "file": "audio/universal/solution_a.mp3",
+      "bytes": 52272,
+      "hash": "d9ca47741219957e"
+    },
+    "universal/solution_b": {
+      "text": "Нашёл! Вот что подходит: категория Б, оптимум. Что сделаем сейчас?",
+      "file": "audio/universal/solution_b.mp3",
+      "bytes": 51264,
+      "hash": "8f32648a41b740cd"
+    },
+    "universal/solution_c": {
+      "text": "Нашёл! Вот что подходит: категория В, премиум. Что сделаем сейчас?",
+      "file": "audio/universal/solution_c.mp3",
+      "bytes": 50256,
+      "hash": "67bed778dc8c8fa5"
+    },
+    "universal/solution_contact": {
+      "text": "Конечно. Свяжитесь в один клик или оставьте заявку — имя и телефон.",
+      "file": "audio/universal/solution_contact.mp3",
+      "bytes": 41184,
+      "hash": "e8c6843c20cdb33f"
+    },
+    "vezu/greeting": {
+      "text": "Здравствуйте! Это ВЕЗУ — грузоперевозки по Казахстану, до трёх тонн. Я помогу оформить заказ за несколько секунд. Скажите голосом или выберите: что вас интересует?",
+      "file": "audio/vezu/greeting.mp3",
+      "bytes": 88848,
+      "hash": "056b97253720e4b5"
+    },
+    "vezu/start": {
+      "text": "Что вас интересует? Заказать перевозку, узнать цену, связаться или другой вопрос.",
+      "file": "audio/vezu/start.mp3",
+      "bytes": 47808,
+      "hash": "43b400fc81646395"
+    },
+    "vezu/cargo_type": {
+      "text": "Отлично. Что нужно перевезти? Переезд, стройматериалы, мебель или другой груз до трёх тонн.",
+      "file": "audio/vezu/cargo_type.mp3",
+      "bytes": 58896,
+      "hash": "a34b1bf62b78fec1"
+    },
+    "vezu/cargo_price": {
+      "text": "На какой груз рассчитать цену? Переезд, стройматериалы, мебель или другой груз до трёх тонн.",
+      "file": "audio/vezu/cargo_price.mp3",
+      "bytes": 50976,
+      "hash": "a5c5442ec8e6ab80"
+    },
+    "vezu/other_what": {
+      "text": "Чем ещё можем помочь? Расскажу об оплате Каспи, по городу и межгороду, или просто соединим со водителем.",
+      "file": "audio/vezu/other_what.mp3",
+      "bytes": 53424,
+      "hash": "6058c8661179f366"
+    },
+    "vezu/solution_move": {
+      "text": "Нашёл! Для переезда берём грузы до трёх тонн, цену посчитаем по маршруту, оплата через Каспи. Что сделаем сейчас?",
+      "file": "audio/vezu/solution_move.mp3",
+      "bytes": 63216,
+      "hash": "111e921c359ed566"
+    },
+    "vezu/solution_build": {
+      "text": "Нашёл! Доставим стройматериалы, до трёх тонн, оплата через Каспи. Что сделаем сейчас?",
+      "file": "audio/vezu/solution_build.mp3",
+      "bytes": 54576,
+      "hash": "c996d842e0c97e99"
+    },
+    "vezu/solution_furniture": {
+      "text": "Нашёл! Перевезём мебель до трёх тонн, цену назовём сразу. Оплата через Каспи. Что сделаем сейчас?",
+      "file": "audio/vezu/solution_furniture.mp3",
+      "bytes": 65520,
+      "hash": "c507ecf06da2a8ae"
+    },
+    "vezu/solution_cargo": {
+      "text": "Нашёл! ВЕЗУ перевозит грузы до трёх тонн по Казахстану. Назовите маршрут, и посчитаем. Что сделаем сейчас?",
+      "file": "audio/vezu/solution_cargo.mp3",
+      "bytes": 69552,
+      "hash": "24205e7fa90399f8"
+    },
+    "vezu/solution_kaspi": {
+      "text": "Оплата проходит через Каспи. После расчёта маршрута отправим реквизиты. Что сделаем сейчас?",
+      "file": "audio/vezu/solution_kaspi.mp3",
+      "bytes": 55440,
+      "hash": "758e42e0ad567d9a"
+    },
+    "vezu/solution_contact": {
+      "text": "Конечно, давайте свяжемся. Позвоните, напишите или оставьте имя и телефон.",
+      "file": "audio/vezu/solution_contact.mp3",
+      "bytes": 46368,
+      "hash": "77838fefc23db6a6"
+    }
+  }
+}

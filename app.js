@@ -155,41 +155,130 @@
     els.analyticsPre.textContent = JSON.stringify(all.slice(-40), null, 2);
   }
 
-  /* ---------- Речь ---------- */
+  /* ---------- Речь: предзаписанные MP3, TTS только как запас ---------- */
+  var player = new Audio();
+  player.preload = "auto";
+  var audioUnlocked = false;
+  var COMMON_AUDIO = {
+    not_understood: "audio/common/not_understood.mp3",
+    lead_accepted: "audio/common/lead_accepted.mp3"
+  };
+
   function pickRuVoice() {
     var voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-    return voices.find(function (v) { return /^ru(-|$)/i.test(v.lang) && /female|женский|milena|irina|oksana/i.test(v.name); })
-      || voices.find(function (v) { return /^ru(-|$)/i.test(v.lang); })
+    var ru = voices.filter(function (v) {
+      return /^ru(-|$)/i.test(v.lang) || /russian|русский/i.test(v.name);
+    });
+    function prefer(re) {
+      return ru.find(function (v) { return re.test(v.name); });
+    }
+    return prefer(/google/i)
+      || prefer(/neural/i)
+      || prefer(/online/i)
+      || prefer(/female|женский|svetlana|milena|irina|oksana/i)
+      || ru[0]
       || null;
   }
 
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    /* Отдельный элемент: не конфликтует с основным плеером приветствия. */
+    try {
+      var probe = new Audio(COMMON_AUDIO.not_understood);
+      probe.muted = true;
+      var pr = probe.play();
+      if (pr && pr.then) {
+        pr.then(function () { probe.pause(); }).catch(function () { /* жест уже разблокирует приветствие */ });
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function preloadScenarioAudio() {
+    var urls = [COMMON_AUDIO.not_understood, COMMON_AUDIO.lead_accepted];
+    if (scenario.greeting && scenario.greeting.audio) urls.push(scenario.greeting.audio);
+    Object.keys(scenario.nodes || {}).forEach(function (id) {
+      if (scenario.nodes[id].audio) urls.push(scenario.nodes[id].audio);
+    });
+    urls.forEach(function (url) {
+      var a = new Audio();
+      a.preload = "auto";
+      a.src = url;
+    });
+  }
+
   function stopSpeak() {
+    player.onended = null;
+    player.onerror = null;
+    try {
+      if (!player.paused) player.pause();
+      player.currentTime = 0;
+    } catch (e) { /* ignore */ }
     if (window.speechSynthesis) speechSynthesis.cancel();
   }
 
-  function speak(text, onend) {
-    if (!text || !soundOn || !window.speechSynthesis) {
+  function speakTts(text, onend) {
+    if (!text || !window.speechSynthesis) {
+      setState("idle");
       if (onend) setTimeout(onend, 200);
       return;
     }
-    stopSpeak();
     var u = new SpeechSynthesisUtterance(text);
     u.lang = "ru-RU";
-    u.rate = 1;
+    u.rate = 0.95;
     u.pitch = 1;
     var voice = pickRuVoice();
     if (voice) u.voice = voice;
-    u.onstart = function () { setState("speaking"); };
-    u.onend = function () {
+    var done = function () {
+      u.onend = u.onerror = null;
       setState("idle");
       if (onend) onend();
+      onend = null;
     };
-    u.onerror = function () {
-      setState("idle");
-      if (onend) onend();
-    };
+    u.onend = done;
+    u.onerror = done;
     setState("speaking");
     speechSynthesis.speak(u);
+  }
+
+  function playFile(src, text, onend) {
+    stopSpeak();
+    var finished = false;
+    var done = function (useTts) {
+      if (finished) return;
+      finished = true;
+      player.onended = null;
+      player.onerror = null;
+      if (useTts) {
+        speakTts(text, onend);
+        return;
+      }
+      setState("idle");
+      if (onend) onend();
+    };
+    player.onended = function () { done(false); };
+    player.onerror = function () { done(true); };
+    try { player.muted = false; } catch (e) { /* ignore */ }
+    player.src = src;
+    try { player.load(); } catch (e) { /* ignore */ }
+    setState("speaking");
+    var pr = player.play();
+    if (pr && pr.catch) {
+      pr.catch(function () { done(true); });
+    }
+  }
+
+  function speak(text, onend, audioSrc) {
+    if (!soundOn || (!text && !audioSrc)) {
+      if (onend) setTimeout(onend, 200);
+      return;
+    }
+    if (audioSrc) {
+      playFile(audioSrc, text, onend);
+      return;
+    }
+    stopSpeak();
+    speakTts(text, onend);
   }
 
   function stopListen() {
@@ -307,7 +396,7 @@
           return;
         }
       }
-      speak("Не совсем поняла. Выберите кнопку или повторите своими словами.", afterPromptSpoken);
+      speak("Не расслышала. Выберите кнопку или повторите, пожалуйста.", afterPromptSpoken, COMMON_AUDIO.not_understood);
       return;
     }
     choose(option, text, source);
@@ -366,7 +455,7 @@
     return opts;
   }
 
-  function showQuestion(node) {
+  function showQuestion(node, opts) {
     currentNode = node;
     stepCount += 1;
     els.stage.hidden = false;
@@ -402,7 +491,9 @@
     setState("idle");
     track({ type: "question", nodeId: node.id, question: node.question, step: stepCount });
     var toSpeak = node.speak || node.question;
-    speak(toSpeak, afterPromptSpoken);
+    if (!(opts && opts.silent)) {
+      speak(toSpeak, afterPromptSpoken, node.audio);
+    }
   }
 
   function isPlaceholderContact(value) {
@@ -430,8 +521,7 @@
     els.solutionBody.textContent = node.description || "";
     renderActions(node);
     track({ type: "solution", nodeId: node.id, question: node.title });
-    speak(node.speak || ("Нашёл! Вот что подходит: " + (node.title || "") + ". Что сделаем сейчас?"), null);
-    setState("idle");
+    speak(node.speak || ("Нашёл! Вот что подходит: " + (node.title || "") + ". Что сделаем сейчас?"), null, node.audio);
   }
 
   function renderActions(node) {
@@ -604,7 +694,7 @@
       track({ type: "conversion", action: "book", nodeId: currentNode && currentNode.id, question: currentNode && currentNode.title, answer: name });
       els.bookSheet.hidden = true;
       toast("Заявка сохранена на этом устройстве. Подключите отправку в мессенджер в README.");
-      speak("Заявка принята. Мы свяжемся с вами.", null);
+      speak("Заявка принята. Мы свяжемся с вами.", null, COMMON_AUDIO.lead_accepted);
     });
   }
 
@@ -647,10 +737,9 @@
       toast("В сценарии не найден стартовый шаг");
       return;
     }
-    showQuestion(start);
-    /* showQuestion already speaks node.speak; on the first step prefer the full greeting */
-    stopSpeak();
-    speak(greeting, afterPromptSpoken);
+    unlockAudio();
+    showQuestion(start, { silent: true });
+    speak(greeting, afterPromptSpoken, scenario.greeting && scenario.greeting.audio);
   }
 
   function boot(data) {
@@ -659,6 +748,7 @@
     applyBrand();
     bindUi();
     if (params.get("analytics") === "1") renderAnalytics();
+    preloadScenarioAudio();
     if (window.speechSynthesis) {
       speechSynthesis.getVoices();
       speechSynthesis.onvoiceschanged = function () { pickRuVoice(); };
